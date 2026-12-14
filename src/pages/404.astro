@@ -1,0 +1,10 @@
+---
+import Base from '../layouts/Base.astro';
+import { url } from '../lib/url';
+---
+<Base title="Page not found">
+  <section style="padding: 160px 24px; text-align: center; display: flex; flex-direction: column; gap: 24px; align-items: center;">
+    <h1 class="heading">Page not found</h1>
+    <a class="back" href={url('/')}>←&nbsp; Home</a>
+  </section>
+</Base>

@@ -1,0 +1,28 @@
+import { defineCollection } from 'astro:content';
+import { glob } from 'astro/loaders';
+import { z } from 'astro/zod';
+
+// The CMS saves empty optional fields as "" or null, so accept both.
+const text = z.coerce.string().nullish().transform((v) => v ?? '');
+
+const projects = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/projects' }),
+  schema: z.object({
+    title: z.string(),
+    draft: z.boolean().nullish(),
+    order: z.number().nullish(),
+    type: text,
+    category: text,
+    year: text,
+    subtitle: text,
+    instructor: text,
+    team: text,
+    credits: text,
+    role: text,
+    location: text,
+    cover: text,
+    gallery: z.array(z.string()).nullish().transform((v) => v ?? []),
+  }),
+});
+
+export const collections = { projects };

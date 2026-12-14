@@ -1,0 +1,46 @@
+---
+import '@fontsource-variable/space-grotesk';
+import '../styles/global.css';
+import CustomCursor from '../components/CustomCursor';
+import { url } from '../lib/url';
+import { img } from '../lib/images';
+import site from '../config/site.json';
+
+interface Props { title?: string; description?: string; image?: string }
+const { title, description = site.description, image = site.socialImage } = Astro.props;
+const path = Astro.url.pathname.replace(import.meta.env.BASE_URL.replace(/\/$/, ''), '').replace(/\/$/, '') || '/';
+const nav = [['Home', '/'], ['About', '/about'], ['Works', '/works'], ['Contact', '/contact']];
+const icon = await img(site.favicon, 180);
+const social = image ? new URL(await img(image, 1200), Astro.site).href : '';
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title ? title : site.title}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title ?? site.title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    {social && <meta property="og:image" content={social} />}
+    {icon && <link rel="icon" href={icon} />}
+    {icon && <link rel="apple-touch-icon" href={icon} />}
+  </head>
+  <body>
+    <div class="page">
+      <nav class="nav">
+        <a class="nav__name" href={url('/')}>AP</a>
+        <div class="nav__links">
+          {nav.map(([label, href]) => (
+            <a href={url(href)} aria-current={path === href ? 'page' : undefined}>{label}</a>
+          ))}
+        </div>
+        <svg class="nav__search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+      </nav>
+      <main><slot /></main>
+      <footer class="footer">© 2026 by Anantha Padmanabhan</footer>
+    </div>
+    <CustomCursor client:idle />
+  </body>
+</html>

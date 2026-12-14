@@ -1,0 +1,45 @@
+---
+import Base from '../../layouts/Base.astro';
+import WorksGallery from '../../components/WorksGallery';
+import ScrollHint from '../../components/ScrollHint';
+import ScrollNextPage from '../../components/ScrollNextPage';
+import { getProjects } from '../../lib/projects';
+import { url } from '../../lib/url';
+import { img } from '../../lib/images';
+
+const projects = await getProjects();
+const cards = await Promise.all(projects.map(async ({ id, data }) => ({
+  slug: id, title: data.title, category: data.category, year: data.year, type: data.type, location: data.location,
+  image: await img(data.cover, 700), href: url(`/works/${id}`),
+})));
+const categories = ['Architecture', 'Computational Design', 'Research'];
+// the same years as before, plus any newer one that a project uses
+const years = [...new Set(['2026', '2025', '2024', '2023', '2022', '2021', '2020', ...cards.map((c) => c.year).filter((y) => Number(y) > 2026)])].sort().reverse();
+---
+<Base title="Works">
+  <ScrollHint target="About" href={url('/about')} direction="up" />
+  <section class="works">
+    <h1>WORKS</h1>
+    <p>Architecture, design, and computation.</p>
+    <WorksGallery client:load cards={cards} categories={categories} years={years} />
+  </section>
+  <ScrollNextPage client:idle label="Keep scrolling for Contact" nextPath={url('/contact')} prevLabel="Keep scrolling for About" prevPath={url('/about')} />
+  <ScrollHint target="Contact" href={url('/contact')} />
+</Base>
+<style is:global>
+  .works { width: 100%; display: flex; flex-direction: column; align-items: flex-start; padding: 56px 14px 80px; }
+  .works > h1 { font-size: 46px; font-weight: 700; letter-spacing: -0.03em; line-height: 1em; }
+  .works > p { max-width: 520px; font-size: 18px; line-height: 1.5em; color: var(--muted); }
+  .works > astro-island { width: 100%; }
+  .gallery { width: 100%; padding-top: 56px; }
+  .filters { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding-bottom: 34px; }
+  .filters__row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .filters button { font: 600 12px/1em var(--font); letter-spacing: 0.03em; color: var(--text); background: #fff; border: 1px solid #e6e6e6; border-radius: 100px; padding: 7px 14px; cursor: pointer; }
+  .filters button[aria-pressed='true'] { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .gallery__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 10px 0 40px; justify-items: center; }
+  @media (min-width: 1200px) {
+    .works { padding: 72px 0 120px; }
+    .works > h1 { font-size: 88px; }
+    .gallery__grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 40px; }
+  }
+</style>

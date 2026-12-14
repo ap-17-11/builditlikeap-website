@@ -1,0 +1,45 @@
+# Settings for Pages CMS (https://app.pagescms.org): the editor for projects.
+media:
+  input: src/assets/uploads
+  output: /uploads
+
+content:
+  - name: projects
+    label: Projects
+    type: collection
+    path: src/content/projects
+    filename:
+      template: '{primary}.md'
+      field: create
+    view:
+      primary: title
+      fields: [title, category, year, order, draft]
+      default: { sort: year, order: desc }
+    fields:
+      - { name: title, label: Title, type: string, required: true }
+      - { name: draft, label: Draft (hide from the site), type: boolean }
+      - { name: order, label: Position in the Works grid (lower comes first), type: number }
+      - name: type
+        label: Type
+        type: select
+        options: { values: [Academic, Personal, Professional] }
+      - name: category
+        label: Category
+        type: select
+        options: { values: [Architecture, Computational Design, Research] }
+      - name: year
+        label: Year
+        type: select
+        options: { values: ['2027', '2026', '2025', '2024', '2023', '2022', '2021', '2020', '2019', '2018', '2017'] }
+      - { name: subtitle, label: Subtitle, type: string }
+      - { name: instructor, label: Instructor, type: string }
+      - { name: team, label: Team, type: string }
+      - { name: credits, label: Credits, type: string }
+      - { name: role, label: Role, type: string }
+      - { name: location, label: Location, type: string }
+      - { name: cover, label: Cover image, type: image }
+      - name: gallery
+        label: Gallery
+        type: image
+        options: { multiple: true }
+      - { name: body, label: Description, type: rich-text }

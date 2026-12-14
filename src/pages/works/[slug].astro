@@ -1,0 +1,91 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { getProjects } from '../../lib/projects';
+import { url } from '../../lib/url';
+import { img } from '../../lib/images';
+
+export async function getStaticPaths() {
+  const all = await getProjects();
+  return all.map((project, i) => ({ params: { slug: project.id }, props: { project, prev: all[i - 1], next: all[i + 1] } }));
+}
+const { project, prev, next } = Astro.props;
+const d = project.data;
+const { Content } = await render(project);
+const cover = await img(d.cover, 1800);
+const gallery = await Promise.all(d.gallery.map(async (src) => ({ thumb: await img(src, 700), full: await img(src, 2400) })));
+const meta = [['Type', d.type], ['Instructor', d.instructor], ['Team', d.team], ['Credits', d.credits], ['Role', d.role], ['Location', d.location], ['Year', d.year]].filter(([, v]) => v);
+---
+<Base title={d.title} description={d.subtitle || undefined} image={d.cover || undefined}>
+  <article class="project">
+    <div class="column">
+      <a class="back" href={url('/works')}>←&nbsp; Works</a>
+      {d.category && <p class="eyebrow">{d.category}</p>}
+      <h1>{d.title}</h1>
+      {d.subtitle && <p class="subtitle">{d.subtitle}</p>}
+      <dl>
+        {meta.map(([label, value]) => (<div><dt>{label}</dt><dd>{value}</dd></div>))}
+      </dl>
+      {cover && <img class="cover" src={cover} alt={d.title} />}
+      <div class="description"><Content /></div>
+      {gallery.length > 0 && (
+        <div class="gallery">
+          {gallery.map((g, i) => (
+            <a href={g.full} data-zoom><img src={g.thumb} alt={`${d.title}, image ${i + 1}`} loading="lazy" /></a>
+          ))}
+        </div>
+      )}
+      <nav class="pager">
+        {prev ? <a href={url(`/works/${prev.id}`)}>←&nbsp; {prev.data.title}</a> : <span />}
+        {next ? <a href={url(`/works/${next.id}`)}>{next.data.title}&nbsp; →</a> : <span />}
+      </nav>
+    </div>
+  </article>
+  <dialog class="lightbox" aria-label="Image viewer"><img alt="" /></dialog>
+</Base>
+<script>
+  // click a gallery image to view it large, click anywhere (or press Esc) to close
+  const box = document.querySelector<HTMLDialogElement>('.lightbox');
+  const big = box?.querySelector('img');
+  document.querySelectorAll<HTMLAnchorElement>('[data-zoom]').forEach((a) => {
+    a.addEventListener('click', (e) => {
+      if (!box || !big) return;
+      e.preventDefault();
+      big.src = a.href;
+      big.alt = a.querySelector('img')?.alt ?? '';
+      // the custom cursor must stay above the dialog, so this is not showModal()
+      box.setAttribute('open', '');
+    });
+  });
+  const close = () => box?.removeAttribute('open');
+  box?.addEventListener('click', close);
+  window.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+</script>
+<style>
+  .project { width: 100%; display: flex; justify-content: center; padding: 140px 24px 120px; }
+  .column { width: 100%; max-width: 900px; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 32px; }
+  h1 { font-size: 48px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.06em; overflow-wrap: anywhere; }
+  .subtitle { font-size: 18px; line-height: 1.6em; color: var(--muted); }
+  dl { width: 100%; max-width: 660px; display: flex; flex-direction: column; gap: 13px; margin: 0; }
+  dl div { display: flex; gap: 16px; align-items: baseline; }
+  dt { flex: 0 0 100px; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; line-height: 1.6em; text-transform: uppercase; color: var(--muted); }
+  dd { margin: 0; font-size: 17px; line-height: 1.55em; }
+  .cover { width: 100%; aspect-ratio: 1.78; object-fit: cover; border-radius: 12px; }
+  .description { width: 100%; font-size: 17px; line-height: 1.7em; }
+  .description :global(p) { margin: 0 0 1em; }
+  .description :global(p:last-child) { margin-bottom: 0; }
+  .description :global(img) { border-radius: 12px; }
+  .gallery { width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .gallery img { width: 100%; height: 150px; object-fit: cover; border-radius: 12px; }
+  .gallery a { cursor: zoom-in; }
+  .pager { width: 100%; display: flex; justify-content: space-between; gap: 24px; padding-top: 28px; font-size: 13px; font-weight: 600; }
+  .pager a { color: var(--accent); text-decoration: none; }
+  .pager a:last-child { text-align: right; }
+  .lightbox { display: none; position: fixed; inset: 0; z-index: 30; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; border: 0; padding: 32px; background: rgba(255, 255, 255, 0.96); cursor: zoom-out; }
+  .lightbox[open] { display: flex; align-items: center; justify-content: center; }
+  .lightbox img { max-width: min(1600px, 100%); max-height: 100%; object-fit: contain; }
+  @media (min-width: 1920px) {
+    .gallery { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .gallery img { height: 200px; }
+  }
+</style>

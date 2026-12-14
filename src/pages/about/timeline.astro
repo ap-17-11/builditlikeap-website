@@ -1,0 +1,23 @@
+---
+import Base from '../../layouts/Base.astro';
+import CareerTimeline from '../../components/CareerTimeline';
+import { url } from '../../lib/url';
+---
+<Base title="Interactive Timeline">
+  <section class="timeline">
+    <div class="intro">
+      <a class="back" href={url('/about')}>←&nbsp; About</a>
+      <p class="eyebrow">Interactive Timeline</p>
+      <h1>CV</h1>
+      <p class="sub">Hover or tap a year to read what happened.</p>
+    </div>
+    <CareerTimeline client:load />
+  </section>
+</Base>
+<style>
+  .timeline { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 20px; padding: 140px 24px 100px; }
+  .intro { width: 100%; max-width: 900px; display: flex; flex-direction: column; align-items: flex-start; gap: 20px; }
+  h1 { font-size: 48px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.15em; }
+  .sub { font-size: 18px; line-height: 1.6em; color: var(--muted); }
+  .timeline :global(astro-island) { width: 100%; }
+</style>
