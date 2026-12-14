@@ -9,6 +9,10 @@ const files = import.meta.glob<{ default: ImageMetadata }>(
 /** Turn a stored "/uploads/..." path into a resized URL for the built site. */
 export async function img(path: string, width: number): Promise<string> {
   if (!path) return '';
+  // Images still on Framer's image server: ask it for a smaller copy.
+  if (path.startsWith('https://framerusercontent.com/')) {
+    return path.endsWith('.gif') ? path : `${path}?scale-down-to=${width <= 1024 ? 1024 : 2048}`;
+  }
   const file = files['/src/assets' + decodeURI(path)];
   if (!file) {
     if (path.startsWith('/uploads/')) console.warn(`Missing image: ${path}`);

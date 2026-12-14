@@ -48,7 +48,7 @@ export default function CareerTimeline() {
           {list.map((m, i) => {
             const on = active === i;
             return (
-              <div key={m.year} tabIndex={0} onFocus={() => setActive(i)} onBlur={() => setActive(null)} onMouseEnter={() => enter(i)} onMouseLeave={leave} onClick={() => tap(i)}
+              <div key={m.year} onMouseEnter={() => enter(i)} onMouseLeave={leave} onClick={() => tap(i)}
                 style={{ position: 'relative', flex: '1 1 0', display: 'flex', flexDirection: 'column', alignItems: 'center', opacity: revealed ? 1 : 0, transform: revealed ? 'translateY(0)' : 'translateY(16px)', transition: `opacity 0.5s ease, transform 0.6s ${spring}`, transitionDelay: `${i * 0.05}s` }}>
                 <div style={{ position: 'absolute', bottom: 190, left: i < N / 2 ? 0 : 'auto', right: i < N / 2 ? 'auto' : 0, width: 300, maxWidth: 'min(300px, 80vw)', transform: on ? 'translateY(0) scale(1)' : 'translateY(10px) scale(0.96)', opacity: on ? 1 : 0, pointerEvents: on ? 'auto' : 'none', transition: `opacity 0.32s ${spring}, transform 0.32s ${spring}`, zIndex: on ? 20 : 1 }}>
                   <div style={{ background: '#FFF', border: `1px solid ${HAIRLINE}`, borderRadius: 16, padding: '18px 20px', boxShadow: '0 24px 60px -20px rgba(10,10,10,0.22)' }}>

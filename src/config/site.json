@@ -1,10 +1,10 @@
 {
   "title": "BuildItLikeAP",
   "description": "Architecture, design, and computation by Anantha Padmanabhan.",
-  "favicon": "/uploads/site/favicon.png",
-  "socialImage": "/uploads/site/social.jpg",
-  "portrait": "/uploads/site/portrait.jpg",
-  "banknotesImage": "/uploads/site/banknotes.png",
-  "photographyImage": "/uploads/site/photography.png",
+  "favicon": "https://framerusercontent.com/images/MZQEGTQETiLma8VrZKczDwEz2U.png",
+  "socialImage": "https://framerusercontent.com/images/VFkpr1TG3MoCY6gpmIs04crzi8.jpg",
+  "portrait": "https://framerusercontent.com/images/TqDnjzdvl9uQlIyLK4MH5MoaxY.jpg",
+  "banknotesImage": "https://framerusercontent.com/images/1Ty2XXlRhCDK4rQYh1zx5FLEziU.png",
+  "photographyImage": "https://framerusercontent.com/images/PLfUGObyiPDyowQfjmdjoXFdI0.png",
   "banknotesLink": "https://www.builditlikeap.com/hobbies/currency"
 }

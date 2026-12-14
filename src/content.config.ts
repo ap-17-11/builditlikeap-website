@@ -5,12 +5,14 @@ import { z } from 'astro/zod';
 // The CMS saves empty optional fields as "" or null, so accept both.
 const text = z.coerce.string().nullish().transform((v) => v ?? '');
 
+const blank = (v: unknown) => (v === '' ? null : v);
+
 const projects = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/projects' }),
   schema: z.object({
     title: z.string(),
-    draft: z.boolean().nullish(),
-    order: z.number().nullish(),
+    draft: z.preprocess(blank, z.boolean().nullish()),
+    order: z.preprocess(blank, z.coerce.number().nullish()),
     type: text,
     category: text,
     year: text,
