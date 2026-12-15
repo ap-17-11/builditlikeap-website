@@ -1,4 +1,4 @@
-# Settings for Pages CMS (https://app.pagescms.org): the editor for projects.
+# Settings for Pages CMS (https://app.pagescms.org): the editor for projects and banknotes.
 media:
   input: src/assets/uploads
   output: /uploads
@@ -43,3 +43,26 @@ content:
         type: image
         options: { multiple: true }
       - { name: body, label: Description, type: rich-text }
+  - name: currency
+    label: Banknotes & Coins
+    type: collection
+    path: src/content/currency
+    format: json
+    filename:
+      template: '{fields.country}-{fields.denomination}.json'
+      field: create
+    view:
+      primary: country
+      fields: [country, denomination, type, year, draft]
+      search: [country, denomination]
+      default: { sort: country, order: asc }
+    fields:
+      - { name: country, label: Country, type: string, required: true }
+      - { name: denomination, label: Denomination, type: string, required: true }
+      - name: type
+        label: Type
+        type: select
+        options: { values: [Banknote, Coin] }
+      - { name: year, label: Year, type: string }
+      - { name: image, label: Image, type: image }
+      - { name: draft, label: Draft (hide from the site), type: boolean }

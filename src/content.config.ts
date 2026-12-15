@@ -27,4 +27,16 @@ const projects = defineCollection({
   }),
 });
 
-export const collections = { projects };
+const currency = defineCollection({
+  loader: glob({ pattern: '**/*.json', base: './src/content/currency' }),
+  schema: z.object({
+    country: text,
+    denomination: text,
+    type: text,
+    year: text,
+    image: text,
+    draft: z.preprocess(blank, z.boolean().nullish()),
+  }),
+});
+
+export const collections = { projects, currency };

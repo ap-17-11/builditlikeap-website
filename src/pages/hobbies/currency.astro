@@ -1,0 +1,34 @@
+---
+import Base from '../../layouts/Base.astro';
+import CurrencyGallery from '../../components/CurrencyGallery';
+import { getCurrency } from '../../lib/currency';
+import { url } from '../../lib/url';
+import { img } from '../../lib/images';
+
+const items = await Promise.all((await getCurrency()).map(async ({ id, data }) => ({
+  id, country: data.country, denomination: data.denomination, type: data.type, year: data.year,
+  image: await img(data.image, 600),
+})));
+---
+<Base title="Hobbies / Currency">
+  <section class="currency">
+    <a class="back" href={url('/hobbies')}>←&nbsp; Hobbies</a>
+    <header>
+      <p class="eyebrow">Hobby</p>
+      <h1>Banknotes &amp; Coins</h1>
+      <p class="currency__intro">A collection from over 90 countries. Type a country below to find its notes and coins.</p>
+    </header>
+    <CurrencyGallery client:load items={items} />
+  </section>
+</Base>
+<style is:global>
+  .currency { width: 100%; max-width: 1248px; display: flex; flex-direction: column; align-items: flex-start; gap: 32px; padding: 140px 24px 120px; }
+  .currency header { display: flex; flex-direction: column; gap: 12px; }
+  .currency h1 { font-size: 48px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; }
+  .currency__intro { font-size: 17px; line-height: 1.55; color: var(--muted); }
+  .currency > astro-island { display: contents; }
+  .currency__search { width: 100%; max-width: 420px; font: 400 14px/1.2 var(--font); color: var(--text); background: rgba(187, 187, 187, 0.15); border: 1px solid rgba(10, 10, 10, 0.22); border-radius: 999px; padding: 14px 20px; outline: none; -webkit-appearance: none; appearance: none; }
+  .currency__search:focus { border-color: rgb(0, 153, 255); }
+  .currency__grid { width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+  @media (min-width: 1200px) { .currency__grid { grid-template-columns: repeat(6, minmax(50px, 1fr)); gap: 28px; } }
+</style>

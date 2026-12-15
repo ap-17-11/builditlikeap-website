@@ -2,11 +2,11 @@
 
 Personal website of Anantha Padmanabhan, built with [Astro](https://astro.build) and hosted on GitHub Pages.
 
-## Editing projects
+## Editing projects and banknotes
 
 Open [app.pagescms.org](https://app.pagescms.org), sign in with GitHub and choose this repository.
 
-- **Draft** hides a project from the site. This repository is public, so its text and images can still be seen on GitHub.
+- **Draft** hides a project or a note or coin from the site. This repository is public, so its text and images can still be seen on GitHub.
 - **Position** sets the order in the Works grid (lower comes first). Projects without a position appear first.
 - Saving commits to `main`, which rebuilds the site.
 
@@ -15,6 +15,7 @@ Open [app.pagescms.org](https://app.pagescms.org), sign in with GitHub and choos
 | What | Where |
 | --- | --- |
 | Projects | `src/content/projects/` |
+| Banknotes and coins | `src/content/currency/` |
 | Images | `src/assets/uploads/` |
 | Career timeline | `src/config/timeline.json` |
 | Site title and fixed images | `src/config/site.json` |
@@ -28,6 +29,6 @@ npm install
 npm run dev
 ```
 
-## Still to do
+## Drafts
 
-- The banknotes and coins page. Its card on Hobbies still links to the old site (`banknotesLink` in `site.json`), so move that page before switching the domain.
+- The text CV is in `src/pages/about/_cv.astro`. The underscore keeps it off the site; rename it to `cv.astro` to publish it.

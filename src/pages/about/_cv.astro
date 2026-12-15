@@ -1,0 +1,405 @@
+---
+// Draft, as it was in Framer: the underscore in the file name keeps it off the site.
+// To publish it at /about/cv, rename this file to cv.astro.
+import Base from '../../layouts/Base.astro';
+import { url } from '../../lib/url';
+
+interface Entry { title: string; meta: string; role: string; bullets: string[]; view?: boolean }
+const sections: { label: string; entries: Entry[] }[] = [
+  {
+    "label": "Education",
+    "entries": [
+      {
+        "title": "Harvard University Graduate School of Design (GSD)",
+        "meta": "Cambridge, MA, USA · 2025-2027",
+        "role": "Master of Architecture II (2 Yrs)",
+        "bullets": []
+      },
+      {
+        "title": "Cochin University of Science and Technology",
+        "meta": "Kerala, India · 2017-22",
+        "role": "Bachelor of Architecture (5 Yrs) — Grade: First Class with Distinction",
+        "bullets": [
+          "Recipient of the Academic Excellence awards for Best Undergraduate Thesis",
+          "Thesis: Antaraani Thagginchadam — Negotiating Occupational Boundaries through Architecture",
+          "Courses: Architecture, Design Thinking, Conservation, Building Construction"
+        ]
+      },
+      {
+        "title": "Sarvodaya (Central) Vidyalaya",
+        "meta": "Kerala, India · 2010-17",
+        "role": "High School — Central Board of Secondary Education (CBSE), Computer Science Stream",
+        "bullets": [
+          "One of the top 5% of students selected as a Student Prefect, maintaining discipline and assisting teachers in managing school activities",
+          "Participated in Arduino Open-Source Electronic Prototyping Workshop, gaining hands-on experience designing and building electronic prototypes",
+          "Assisted in organizing and preparing for Quiz Club events, contributing to team strategies and representing the school in inter-school competitions"
+        ]
+      }
+    ]
+  },
+  {
+    "label": "Professional Experience (3+ Yrs)",
+    "entries": [
+      {
+        "title": "Perkins&Will",
+        "meta": "Boston, MA, USA · 2026",
+        "role": "Summer Intern — Digital Practice",
+        "bullets": [
+          "Assisted the Digital Practice team with BIM management and model coordination across active projects",
+          "Supported quarterly software training sessions, helping design staff build proficiency in BIM tools and workflows",
+          "Contributed to construction administration on healthcare projects, applying BIM standards and documentation practices",
+          "Provided BIM advisory services and prepared executive documents for institutional clients, including Northeastern University, Harvard Business School, and UMass Chan Medical School",
+          "Assisted the studio with daily operational tasks and technical troubleshooting",
+          "Helped maintain and run the model shop, supporting physical modeling needs across the studio"
+        ]
+      },
+      {
+        "title": "Tomohiro Hata Architect & Associates",
+        "meta": "Kobe, Hyogo, Japan · 2024-2025",
+        "role": "Research Assistant (Part-Time)",
+        "bullets": [
+          "Conducting research on generative design, leveraging AI and coding to create innovative 3D models for architectural applications",
+          "Developing a comprehensive 3D model database to support generative design workflows, enhancing efficiency and creativity"
+        ]
+      },
+      {
+        "title": "Tomohiro Hata Architect & Associates",
+        "meta": "Kobe, Hyogo, Japan · 2024",
+        "role": "Computational Designer (Full-Time)",
+        "bullets": [
+          "Headed AI research for generative design, exploring innovative applications in architecture",
+          "Facilitated renders and form studies for the Udezuka Office Project, contributing to its conceptual development",
+          "Prepared 3D models, simulations, and renderings for a Factory Project in Nara, enhancing visualization and design precision",
+          "Collaborated with architects to deliver designs, 3D models, and renders for The Marina in Kobe, Hyogo, ensuring project success, ultimately winning the competition"
+        ]
+      },
+      {
+        "title": "Takashi Niwa Architects",
+        "meta": "Hanoi, Vietnam / Tokyo, Japan · 2023-2024",
+        "role": "Graduate Trainee (Full-Time)",
+        "bullets": [
+          "Assisted architects and engineers in the concept and design development of the Nemaru Port II Competition in Kamaishi, Japan",
+          "Designed two stacking stool concepts for the IFDA International Furniture Design Competition in Asahikawa, Japan",
+          "Created an animation sequence of the iron casting facade for Yazawa Restaurant in Hanoi, Vietnam",
+          "Developed a parametric roof design for Linh House in Hanoi, Vietnam",
+          "Contributed to the concept and design development of 50 options for the DangHaiYen House in Hanoi, Vietnam, working closely with architects"
+        ]
+      },
+      {
+        "title": "Build.It.Like.AP",
+        "meta": "Worldwide · 2022-Present",
+        "role": "Founder / Computational Designer (Part-Time)",
+        "bullets": [
+          "Created visually compelling designs tailored to client needs, ensuring high-quality outputs",
+          "Developed advanced parametric designs for architecture and product visualization using computational tools",
+          "Produced detailed and realistic visualizations for architectural projects, bringing concepts to life",
+          "Explored and implemented AI-based tools to enhance design efficiency and creativity"
+        ]
+      },
+      {
+        "title": "Malik Architecture",
+        "meta": "Mumbai, India · 2021-2022",
+        "role": "Trainee Architect (Full-Time)",
+        "bullets": [
+          "Collaborated with architects and urban designers in the concept and design development phase of the Telangana State Urban Centre of Excellence in Hyderabad, India",
+          "Assisted architects in preparing design drawings for a Hotel Project in Gujarat, India",
+          "Conceptualized landscape design for Kakkad Estate Apartments in Mumbai, India",
+          "Expedited design drawings for Nilesh Shah Residency in Lonavla, Maharashtra, India",
+          "Designed animations and presentation drawings for the Marwah House Renovation in Mumbai, India",
+          "Prepared technical drawings for The Bridge: Mixed-Use Development in Meerut, India",
+          "Produced design drawings for the BCG Office in Mumbai, India",
+          "Developed design drawings and a physical model for GAT 288 Forest Resort in Lonavla, Maharashtra, India"
+        ]
+      }
+    ]
+  },
+  {
+    "label": "Professional Recognition",
+    "entries": [
+      {
+        "title": "",
+        "meta": "2023 - Present",
+        "role": "",
+        "bullets": [
+          "Council of Architecture, India — Licensed Architect: CA/2023/159138"
+        ]
+      }
+    ]
+  },
+  {
+    "label": "Leadership",
+    "entries": [
+      {
+        "title": "",
+        "meta": "2019",
+        "role": "",
+        "bullets": [
+          "Led a team of student architects for the Annual National Association of Students of Architecture Design Competition (ANDC), overseeing concept and design development."
+        ]
+      },
+      {
+        "title": "",
+        "meta": "2022",
+        "role": "",
+        "bullets": [
+          "Coordinated the Claygrid Annual Architecture Workshop and Seminars in Trivandrum, Kerala, India, facilitating knowledge-sharing and creative exploration."
+        ]
+      },
+      {
+        "title": "",
+        "meta": "2020",
+        "role": "",
+        "bullets": [
+          "Collaborated with a team of students to document the Carmel Hill Church and Monastery and co-designed a published book titled Elysian: Churches of Trivandrum Vol II."
+        ]
+      },
+      {
+        "title": "",
+        "meta": "2019",
+        "role": "",
+        "bullets": [
+          "Designed posters, brochures, and infographics, and coordinated spot events for the Zonal NASA Convention Zone 6, MOLEDRO 2019 in Kerala, India."
+        ]
+      }
+    ]
+  },
+  {
+    "label": "Volunteer Services",
+    "entries": [
+      {
+        "title": "",
+        "meta": "",
+        "role": "",
+        "bullets": [
+          "Participated in Beyond Bricks, creating brick construction installations as a tribute to Ar. Laurie Baker for the Indian Institute of Architects (IIA) as part of Claygrid, Kerala, India.",
+          "Collaborated with volunteers for the National Service Scheme Housing Construction, building a house for a homeless low-income family in a rural area."
+        ]
+      }
+    ]
+  },
+  {
+    "label": "Hobbies",
+    "entries": [
+      {
+        "title": "Banknotes and Coin Collection",
+        "meta": "2006 - Present",
+        "role": "Curated an extensive collection of banknotes and coins from over 90 countries, showcasing diverse culture, history and designs.",
+        "bullets": [],
+        "view": true
+      },
+      {
+        "title": "Travel Photography",
+        "meta": "2007 - Present",
+        "role": "Captured diverse landscapes, cultures, and moments through compelling photography, documenting unique architecture and experiences.",
+        "bullets": [],
+        "view": true
+      }
+    ]
+  },
+  {
+    "label": "Software Proficiency",
+    "entries": [
+      {
+        "title": "Advanced",
+        "meta": "",
+        "role": "Grasshopper, Rhinoceros, Revit, Sketchup, Twinmotion, Lumion, VRay, AutoCAD, Photoshop, Illustrator, Indesign",
+        "bullets": []
+      },
+      {
+        "title": "Intermediate",
+        "meta": "",
+        "role": "ArchiCAD, After Effects, Premiere Pro, Office Suite, Enscape, D5, 3D printing, vibe-coding",
+        "bullets": []
+      },
+      {
+        "title": "Beginner",
+        "meta": "",
+        "role": "3DS Max, MAYA, Blender, Corona, Keyshot",
+        "bullets": []
+      }
+    ]
+  },
+  {
+    "label": "Languages",
+    "entries": [
+      {
+        "title": "English",
+        "meta": "",
+        "role": "Full Professional Proficiency",
+        "bullets": []
+      },
+      {
+        "title": "Malayalam",
+        "meta": "",
+        "role": "Native Proficiency",
+        "bullets": []
+      },
+      {
+        "title": "Tamil",
+        "meta": "",
+        "role": "Professional Working Proficiency",
+        "bullets": []
+      },
+      {
+        "title": "Hindi",
+        "meta": "",
+        "role": "Professional Working Proficiency",
+        "bullets": []
+      }
+    ]
+  },
+  {
+    "label": "Competition Honours",
+    "entries": [
+      {
+        "title": "",
+        "meta": "2023",
+        "role": "",
+        "bullets": [
+          "Winner — Architecture Portfolio Competition Edition #3 by Buildner"
+        ]
+      },
+      {
+        "title": "",
+        "meta": "2023",
+        "role": "",
+        "bullets": [
+          "Honourable Mention — Architectural Graphix by Archmello"
+        ]
+      },
+      {
+        "title": "",
+        "meta": "2023",
+        "role": "",
+        "bullets": [
+          "Winner — The Undergrad Thesis Project by Archdais"
+        ]
+      },
+      {
+        "title": "",
+        "meta": "2023",
+        "role": "",
+        "bullets": [
+          "Top 50 — Tiny House Competition by Volume Zero"
+        ]
+      },
+      {
+        "title": "",
+        "meta": "2022",
+        "role": "",
+        "bullets": [
+          "Special Mention — The Great Portfolio: Architectural Portfolio of the Year Award"
+        ]
+      },
+      {
+        "title": "",
+        "meta": "2022",
+        "role": "",
+        "bullets": [
+          "Honourable Mention — Architectural Thesis Awards by Mango Architecture"
+        ]
+      },
+      {
+        "title": "",
+        "meta": "2020",
+        "role": "",
+        "bullets": [
+          "Winner (2nd) — An Urban Escape by Archbook"
+        ]
+      },
+      {
+        "title": "",
+        "meta": "2020",
+        "role": "",
+        "bullets": [
+          "Shortlisted — Annual NASA Design Competition by National Association of Students of Architecture India"
+        ]
+      }
+    ]
+  },
+  {
+    "label": "Awards & Achievements",
+    "entries": [
+      {
+        "title": "",
+        "meta": "2022",
+        "role": "",
+        "bullets": [
+          "Awarded Academic Excellence for securing first position in Architectural Thesis."
+        ]
+      },
+      {
+        "title": "",
+        "meta": "2017-2022",
+        "role": "",
+        "bullets": [
+          "Achieved University First Rank in Semesters 1, 2, 4, 5, 6, 7, and 10 at the Cochin University of Science and Technology (CUSAT), Kerala, India."
+        ]
+      }
+    ]
+  },
+  {
+    "label": "Published Works",
+    "entries": [
+      {
+        "title": "",
+        "meta": "2021",
+        "role": "",
+        "bullets": [
+          "Rejuvenating Venice of the East — Living with the Floods: Case of Kainakary, Alappuzha"
+        ]
+      },
+      {
+        "title": "",
+        "meta": "2022",
+        "role": "",
+        "bullets": [
+          "Antaraani Thagginchadam — Negotiating Occupational Boundaries through Architecture: Telangana State Urban Centre of Excellence"
+        ]
+      },
+      {
+        "title": "",
+        "meta": "2020",
+        "role": "",
+        "bullets": [
+          "Elysian: Churches of Trivandrum Volume II"
+        ]
+      }
+    ]
+  }
+];
+---
+<Base title="Curriculum Vitae">
+  <article class="cv">
+    <a class="back" href={url('/about')}>←&nbsp; About</a>
+    <header>
+      <p class="eyebrow">Curriculum Vitae</p>
+      <h1>Anantha Padmanabhan<br />Vijayakumar Sangeetha</h1>
+    </header>
+    {sections.map((s) => (
+      <section>
+        <h2>{s.label}</h2>
+        {s.entries.map((e) => (
+          <div class="entry">
+            {e.title && <h3>{e.title}</h3>}
+            {e.meta && <p class="meta">{e.meta}</p>}
+            {e.role && <p>{e.role}</p>}
+            {e.bullets.map((b) => <p>•&nbsp; {b}</p>)}
+            {e.view && <a href={url('/hobbies')}>View →</a>}
+          </div>
+        ))}
+      </section>
+    ))}
+  </article>
+</Base>
+<style>
+  .cv { width: 100%; max-width: 900px; display: flex; flex-direction: column; align-items: flex-start; gap: 40px; padding: 72px 0 96px; }
+  header, section, .entry { display: flex; flex-direction: column; gap: 10px; }
+  section { gap: 26px; width: 100%; }
+  .entry { gap: 6px; }
+  h1 { font-size: 48px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; }
+  h2 { font-size: 13px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); }
+  h3 { font-size: 18px; font-weight: 700; }
+  p { font-size: 18px; line-height: 1.5; }
+  .meta { font-size: 12px; font-weight: 600; color: var(--muted); }
+</style>
