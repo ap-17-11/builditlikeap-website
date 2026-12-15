@@ -30,5 +30,4 @@ npm run dev
 
 ## Still to do
 
-- Images are still loaded from Framer's server. Run `node scripts/localize-images.mjs` and commit the result before closing the Framer site.
 - The banknotes and coins page. Its card on Hobbies still links to the old site (`banknotesLink` in `site.json`), so move that page before switching the domain.
