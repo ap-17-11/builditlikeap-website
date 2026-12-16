@@ -1,23 +1,85 @@
 ---
 import Base from '../../layouts/Base.astro';
-import CareerTimeline from '../../components/CareerTimeline';
 import { url } from '../../lib/url';
+import timeline from '../../config/timeline.json';
+
+// The CV, all at once: every entry sorted into four columns, newest first, with its year beside it.
+// Entries are sorted by what their description says, so new ones added in the CMS land in the right column.
+const columns = [
+  { key: 'edu', title: 'Education' },
+  { key: 'work', title: 'Work' },
+  { key: 'comp', title: 'Competitions' },
+  { key: 'pub', title: 'Published & Leadership' },
+];
+const kindOf = (e: { heading: string; meta?: string }, tag: string) => {
+  const m = `${e.heading} ${e.meta ?? ''}`;
+  if (/Competition|Winner|Honourable|Special Mention|Shortlisted|Top 50/.test(m) && !/Published Work/.test(m)) return 'comp';
+  if (/Published Work|Leadership|Team Lead/.test(m)) return 'pub';
+  if (/Full-Time|Part-Time|Intern|Trainee|Founder|Licensed|Research Assistant/.test(m)) return 'work';
+  if (/School|University|Bachelor|Master|Graduated|Entrepreneurship|Institute/.test(m)) return 'edu';
+  return /Work/.test(tag) ? 'work' : /Education/.test(tag) ? 'edu' : 'pub';
+};
+const strip = /^(Competition|Published Work|Leadership)( · )?/;
+const award = /Winner|Honourable Mention|Special Mention|Shortlisted|Top 50/;
+const buckets: Record<string, any[]> = { edu: [], work: [], comp: [], pub: [] };
+[...timeline].reverse().forEach((y) => {
+  [...y.entries].forEach((e: any) => {
+    const parts = (e.meta ?? '').replace(strip, '').split(' · ').filter(Boolean);
+    buckets[kindOf(e, y.tag)].push({
+      year: y.year, heading: e.heading, parts,
+      now: /Present|–27|Fall 2026/.test(e.meta ?? ''),
+    });
+  });
+});
 ---
-<Base title="Interactive Timeline">
-  <section class="timeline">
-    <div class="intro">
+<Base title="CV">
+  <section class="cv">
+    <div class="top">
       <a class="back" href={url('/about')}>←&nbsp; About</a>
-      <p class="eyebrow">Interactive Timeline</p>
       <h1>CV</h1>
-      <p class="sub">Hover or tap a year to read what happened.</p>
     </div>
-    <CareerTimeline client:load />
+    <div class="cols">
+      {columns.map((c) => (
+        <section class="col" aria-labelledby={`h-${c.key}`}>
+          <h2 id={`h-${c.key}`}><span>{c.title}</span><i>{String(buckets[c.key].length).padStart(2, '0')}</i></h2>
+          <ol>
+            {buckets[c.key].map((e) => (
+              <li class="row">
+                <span class="yr">{e.year}</span>
+                <div class="body">
+                  <h3>{e.now && <b class="dot" title="Ongoing" aria-label="Ongoing"></b>}{e.heading}</h3>
+                  {e.parts.length > 0 && (
+                    <p>{e.parts.map((p: string, i: number) => (
+                      <>{i > 0 && ' · '}{award.test(p) ? <strong>{p}</strong> : p}</>
+                    ))}</p>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
+      ))}
+    </div>
   </section>
 </Base>
 <style>
-  .timeline { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 20px; padding: 140px 24px 100px; }
-  .intro { width: 100%; max-width: 900px; display: flex; flex-direction: column; align-items: flex-start; gap: 20px; }
-  h1 { font-size: 48px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.15em; }
-  .sub { font-size: 18px; line-height: 1.6em; color: var(--muted); }
-  .timeline :global(astro-island) { width: 100%; }
+  .cv { width: 100%; max-width: 1360px; padding: 24px 8px 64px; display: flex; flex-direction: column; gap: 22px; }
+  .top { display: flex; align-items: baseline; gap: 24px; }
+  h1 { font-size: 48px; font-weight: 700; letter-spacing: -0.03em; line-height: 1; }
+  .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 36px 32px; align-items: start; }
+  h2 { display: flex; align-items: baseline; justify-content: space-between; margin: 0 0 6px; padding-bottom: 12px; border-bottom: 2px solid var(--ink); font-size: 13px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
+  h2 i { font-style: normal; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--muted); }
+  ol { list-style: none; margin: 0; padding: 0; }
+  .row { display: grid; grid-template-columns: 40px 1fr; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--line); transition: opacity 0.35s cubic-bezier(0.16, 1, 0.3, 1); }
+  .yr { font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: 0.02em; padding-top: 2px; color: var(--muted); }
+  h3 { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.25; }
+  p { margin-top: 3px; font-size: 12.5px; line-height: 1.4; color: var(--muted); }
+  p strong { color: var(--ink); font-weight: 700; }
+  .dot { display: inline-block; width: 7px; height: 7px; margin: 0 7px 1px 0; border-radius: 50%; background: var(--ink); }
+  @media (hover: hover) and (pointer: fine) {
+    .col:has(.row:hover) .row:not(:hover) { opacity: 0.45; }
+  }
+  @media (min-width: 1200px) { h1 { font-size: 64px; } .cv { padding-top: 28px; } }
+  @media (max-width: 600px) { .cv { padding-top: 20px; } h1 { font-size: 40px; } }
+  @media (prefers-reduced-motion: reduce) { .row { transition: none; } }
 </style>
