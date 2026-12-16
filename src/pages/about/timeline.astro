@@ -27,7 +27,6 @@ const buckets: Record<string, any[]> = { edu: [], work: [], comp: [], pub: [] };
     const parts = (e.meta ?? '').replace(strip, '').split(' · ').filter(Boolean);
     buckets[kindOf(e, y.tag)].push({
       year: y.year, heading: e.heading, parts,
-      now: /Present|–27|Fall 2026/.test(e.meta ?? ''),
     });
   });
 });
@@ -47,7 +46,7 @@ const buckets: Record<string, any[]> = { edu: [], work: [], comp: [], pub: [] };
               <li class="row">
                 <span class="yr">{e.year}</span>
                 <div class="body">
-                  <h3>{e.now && <b class="dot" title="Ongoing" aria-label="Ongoing"></b>}{e.heading}</h3>
+                  <h3>{e.heading}</h3>
                   {e.parts.length > 0 && (
                     <p>{e.parts.map((p: string, i: number) => (
                       <>{i > 0 && ' · '}{award.test(p) ? <strong>{p}</strong> : p}</>
@@ -75,7 +74,6 @@ const buckets: Record<string, any[]> = { edu: [], work: [], comp: [], pub: [] };
   h3 { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.25; }
   p { margin-top: 3px; font-size: 12.5px; line-height: 1.4; color: var(--muted); }
   p strong { color: var(--ink); font-weight: 700; }
-  .dot { display: inline-block; width: 7px; height: 7px; margin: 0 7px 1px 0; border-radius: 50%; background: var(--ink); }
   @media (hover: hover) and (pointer: fine) {
     .col:has(.row:hover) .row:not(:hover) { opacity: 0.45; }
   }
