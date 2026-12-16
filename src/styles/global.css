@@ -110,3 +110,16 @@ a { color: inherit; }
 @keyframes hint-down { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(6px); } }
 @keyframes hint-up { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
 @media (min-width: 1200px) { .hint-pill { display: none; } .hint { display: flex; } }
+
+/* ---- button hover: fill with the accent, press in on click ---- */
+.pill, .hint-pill a { transition: background-color 0.25s cubic-bezier(0.16, 1, 0.3, 1), color 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s cubic-bezier(0.16, 1, 0.3, 1), transform 0.2s cubic-bezier(0.16, 1, 0.3, 1); }
+@media (hover: hover) and (pointer: fine) {
+  .pill:hover:not(:disabled), .hint-pill a:hover { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+}
+.pill:active, .hint-pill a:active { transform: scale(0.97); }
+
+/* links that act as buttons (back, previous/next project) get the same highlight, without shifting the layout */
+.back, .pager a { border-radius: 100px; transition: background-color 0.25s cubic-bezier(0.16, 1, 0.3, 1), color 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1); }
+@media (hover: hover) and (pointer: fine) {
+  .back:hover, .pager a:hover { background: var(--accent); color: var(--on-accent); box-shadow: 0 0 0 7px var(--accent); }
+}

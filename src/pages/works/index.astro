@@ -34,7 +34,9 @@ const years = [...new Set(['2026', '2025', '2024', '2023', '2022', '2021', '2020
   .gallery { width: 100%; padding-top: 56px; }
   .filters { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding-bottom: 34px; }
   .filters__row { display: flex; flex-wrap: wrap; gap: 8px; }
-  .filters button { font: 600 12px/1em var(--font); letter-spacing: 0.03em; color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: 100px; padding: 7px 14px; cursor: pointer; }
+  .filters button { font: 600 12px/1em var(--font); letter-spacing: 0.03em; color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: 100px; padding: 7px 14px; cursor: pointer; transition: background-color 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s cubic-bezier(0.16, 1, 0.3, 1), color 0.25s cubic-bezier(0.16, 1, 0.3, 1), transform 0.2s cubic-bezier(0.16, 1, 0.3, 1); }
+  .filters button:active { transform: scale(0.97); }
+  @media (hover: hover) and (pointer: fine) { .filters button:hover { background: var(--accent); border-color: var(--accent); color: var(--on-accent); } }
   .filters button[aria-pressed='true'] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
   .gallery__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 10px 0 40px; justify-items: center; }
   @media (min-width: 1200px) {
