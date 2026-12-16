@@ -3,7 +3,7 @@ import { useMedia } from './hooks';
 
 /** Accent dot that morphs into a cross over links, buttons and images. Mouse only. */
 const DOT = 18, CROSS = 30, THICK = 4, SMOOTH = 0.45, COLOR = 'var(--accent)';
-const ACCENT = { r: 250, g: 90, b: 0 };
+const ACCENT = { r: 255, g: 92, b: 0 };
 const INTERACTIVE = 'a, button, img, video, summary, [role="button"], [role="link"], [data-highlight="true"], [tabindex]:not([tabindex="-1"])';
 const EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
 

@@ -1,6 +1,6 @@
 :root, [data-theme='light'] {
   --bg: #fff; --bg-rgb: 255, 255, 255;
-  --accent: #fa5a00; --on-accent: #fff;
+  --accent: #ff5c00; --on-accent: #fff;
   --ink: rgb(23, 23, 23);
   --text: rgb(10, 10, 10);
   --muted: rgb(112, 112, 118);
@@ -11,11 +11,11 @@
 }
 /* Text pages: orange ground, near-black ink */
 [data-theme='orange'] {
-  --bg: #ff6a00; --bg-rgb: 255, 106, 0;
+  --bg: #ff5c00; --bg-rgb: 255, 92, 0;
   --accent: #16110d; --on-accent: #ff9a3d;
   --ink: #16110d; --text: #16110d; --muted: rgba(22, 17, 13, 0.7);
   --surface: rgba(255, 255, 255, 0.16); --surface-2: rgba(22, 17, 13, 0.12); --line: rgba(22, 17, 13, 0.24); --line-strong: rgba(22, 17, 13, 0.4);
-  --nav-bg: rgba(255, 106, 0, 0.5); --nav-edge: rgba(255, 255, 255, 0.22); --foot-bg: transparent;
+  --nav-bg: rgba(255, 92, 0, 0.5); --nav-edge: rgba(255, 255, 255, 0.22); --foot-bg: transparent;
   --shadow: rgba(60, 20, 0, 0.35);
 }
 /* Image pages: warm black ground, orange accent */
@@ -30,7 +30,7 @@
 *, *::before, *::after { box-sizing: border-box; }
 html { background: var(--bg); }
 body { margin: 0; padding: 0; }
-[data-theme='orange'] body::before { content: ''; position: fixed; inset: 0; z-index: -1; background: linear-gradient(160deg, #ff9638 0%, #ff6a00 55%, #f55c00 100%); pointer-events: none; }
+[data-theme='orange'] body::before { content: ''; position: fixed; inset: 0; z-index: -1; background: linear-gradient(160deg, #ff8a2c 0%, #ff5c00 55%, #ee5000 100%); pointer-events: none; }
 body {
   color: var(--text);
   font-family: var(--font);
