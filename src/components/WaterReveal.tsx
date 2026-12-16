@@ -2,10 +2,10 @@ import { useEffect, useRef } from 'react';
 
 /** A white surface the cursor wipes away to reveal a moving accent glow. */
 type RGB = [number, number, number];
-const WATER = '#FFFFFF', ACCENT = '#EC008B';
+const WATER = '#FFFFFF', ACCENT = '#E75000';
 const BRUSH = 210, FADE = 0.012, SOFTNESS = 0.72, DRIFT = 1, SMOOTHING = 0.13, MOBILE_SCALE = 0.44;
 const mix = (a: RGB, b: RGB, t: number) => `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(', ')})`;
-const accentRGB: RGB = [236, 0, 139];
+const accentRGB: RGB = [231, 80, 0];
 
 export default function WaterReveal() {
   const host = useRef<HTMLDivElement>(null);

@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from 'react';
  */
 export interface Card { slug: string; title: string; category: string; year: string; type: string; location: string; image: string; href: string }
 
-const TEXT = '#0A0A0A', MUTED = '#6E6E6E', HAIRLINE = '#E6E6E6', ACCENT = '#EC008B';
+const TEXT = '#0A0A0A', MUTED = '#6E6E6E', HAIRLINE = '#E6E6E6', ACCENT = '#E75000';
 
 function seeded(n: number) {
   let t = (n + 1) * 1831565813;

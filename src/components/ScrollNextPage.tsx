@@ -90,7 +90,7 @@ export default function ScrollNextPage({ label, nextPath = '', prevLabel = '', p
   return (
     <div style={{ width: '100%', height: 0 }}>
       <div style={{ position: 'fixed', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', pointerEvents: 'none', zIndex: 9999, overflow: 'hidden', visibility: display <= 0.001 ? 'hidden' : 'visible', background: `rgba(255,255,255,${Math.min(1, eased * 1.15)})` }}>
-        <div ref={text} style={{ fontWeight: 700, fontSize: font, letterSpacing: '-0.02em', color: '#EC008B', textAlign: 'center', whiteSpace: 'nowrap', opacity: Math.min(1, eased * 2.5) }}>
+        <div ref={text} style={{ fontWeight: 700, fontSize: font, letterSpacing: '-0.02em', color: '#E75000', textAlign: 'center', whiteSpace: 'nowrap', opacity: Math.min(1, eased * 2.5) }}>
           {activeLabel}
         </div>
       </div>

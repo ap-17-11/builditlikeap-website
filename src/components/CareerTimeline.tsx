@@ -3,7 +3,7 @@ import { useMedia } from './hooks';
 import milestones from '../config/timeline.json';
 
 /** Horizontal thread with hover cards on wide screens, accordion on phones. */
-const ACCENT = '#EC008B', TEXT = '#0A0A0A', MUTED = '#6E6E6E', FAINT = '#D8D8D8', HAIRLINE = '#E6E6E6';
+const ACCENT = '#E75000', TEXT = '#0A0A0A', MUTED = '#6E6E6E', FAINT = '#D8D8D8', HAIRLINE = '#E6E6E6';
 interface Entry { heading: string; meta?: string }
 
 function Entries({ entries, gap }: { entries: Entry[]; gap: number }) {
