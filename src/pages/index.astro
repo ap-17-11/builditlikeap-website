@@ -1,31 +1,61 @@
 ---
-import Base from '../layouts/Base.astro';
-import WaterReveal from '../components/WaterReveal';
-import ScrollHint from '../components/ScrollHint';
-import ScrollNextPage from '../components/ScrollNextPage';
+import { existsSync } from 'node:fs';
+import Orange from '../layouts/Orange.astro';
+import { getProjects } from '../lib/projects';
+import { img } from '../lib/images';
 import { url } from '../lib/url';
----
-<Base title="Home">
-  <section class="hero">
-    <div class="hero__water"><WaterReveal client:load /></div>
-    <div class="hero__content">
-      <div></div>
-      <h1>Hi, i’m Anantha</h1>
-      <div class="hero__bottom"><ScrollHint target="About" href={url('/about')} /></div>
-    </div>
-  </section>
-  <ScrollNextPage client:idle label="Keep scrolling for About" nextPath={url('/about')} />
-</Base>
-<style>
-  .hero { position: relative; width: 100%; height: 100vh; min-height: 560px; overflow: clip; display: flex; flex-direction: column; justify-content: flex-end; }
-  .hero__water { position: absolute; inset: 0; }
-  .hero__water :global(astro-island) { display: block; height: 100%; }
-  .hero__content { position: relative; z-index: 10; height: 100%; display: flex; flex-direction: column; justify-content: space-between; padding: 92px 14px 36px; pointer-events: none; }
-  .hero__bottom { pointer-events: auto; }
-  h1 { font-size: 52px; font-weight: 700; letter-spacing: -0.03em; line-height: 1em; text-align: center; color: var(--ink); }
-  @media (min-width: 1200px) {
-    .hero { min-height: 0; }
-    .hero__content { padding: 120px 8px 44px; }
-    h1 { font-size: 150px; }
+import '../components/home/carousel.css';
+
+// The wall shows the first projects of the Works grid. Animated GIF covers are swapped for a still frame.
+const all = await getProjects();
+const pick = [];
+for (const p of all) {
+  let src = p.data.cover;
+  if (src && src.endsWith('.gif')) {
+    const still = `/uploads/stills/${p.id}-still.webp`;
+    src = existsSync(new URL(`../assets${still}`, import.meta.url)) ? still : (p.data.gallery || []).find((g) => !g.endsWith('.gif'));
   }
-</style>
+  if (!src) continue;
+  pick.push({ id: p.id, name: p.data.title, src });
+  if (pick.length === 12) break;
+}
+const items = await Promise.all(pick.map(async (p) => ({ ...p, small: await img(p.src, 720), hi: await img(p.src, 1800), href: url(`/works/${p.id}`) })));
+const nav = [['Works', '/works'], ['About', '/about'], ['CV', '/about/timeline'], ['Contact', '/contact']];
+---
+<Orange title="Anantha Padmanabhan, architect and computational designer" description="Architecture, design, and computation by Anantha Padmanabhan.">
+  <div data-home>
+    <div class="ground" aria-hidden="true"><i data-glow></i></div>
+
+    <header class="bar">
+      <a href={url('/')} class="u"><b>Anantha Padmanabhan</b></a>
+      <nav aria-label="Main"><ul>{nav.map(([l, h]) => <li><a class="u" href={url(h)}>{l}</a></li>)}</ul></nav>
+    </header>
+
+    <div class="stage" data-stage>
+      <ul class="wall" aria-label="Projects">
+        {items.map((p, i) => (
+          <li class="tile" data-tile data-name={p.name} data-hi={p.hi} data-href={p.href}>
+            <a href={p.href} draggable="false" aria-label={p.name}>
+              <img src={p.small} alt="" width="720" height="900" draggable="false" decoding="async" loading={i < 8 ? 'eager' : 'lazy'} />
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <div class="cursor" data-cursor aria-hidden="true"><div class="cursor__dot"><span data-cur-txt></span></div></div>
+
+    <section class="panel" data-panel inert aria-label="Project">
+      <div class="panel__bg"></div>
+      <img class="panel__img" data-p-img alt="" />
+      <h2 class="panel__title" data-p-title><span></span></h2>
+      <a class="panel__go" data-p-go href="#" aria-label="Open project">→</a>
+      <button class="panel__x" data-p-x type="button" aria-label="Close">×</button>
+    </section>
+  </div>
+</Orange>
+<script>
+  import { initHome } from '../components/home/carousel.js';
+  const root = document.querySelector('[data-home]');
+  if (root) initHome(root);
+</script>

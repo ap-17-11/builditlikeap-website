@@ -1,0 +1,30 @@
+---
+import '@fontsource-variable/space-grotesk';
+import { img } from '../lib/images';
+import site from '../config/site.json';
+
+interface Props { title?: string; description?: string }
+const { title = site.title, description = site.description } = Astro.props;
+const icon = await img(site.favicon, 180);
+const social = site.socialImage ? new URL(await img(site.socialImage, 1200), Astro.site).href : '';
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#F25A00" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    {social && <meta property="og:image" content={social} />}
+    {icon && <link rel="icon" href={icon} />}
+    {icon && <link rel="apple-touch-icon" href={icon} />}
+    <script is:inline>document.documentElement.classList.add('js')</script>
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>
