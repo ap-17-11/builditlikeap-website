@@ -2,6 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import { url } from '../../lib/url';
 import timeline from '../../config/timeline.json';
+import extras from '../../config/cv-extras.json';
 
 // The CV, all at once: every entry sorted into four columns, newest first, with its year beside it.
 // Entries are sorted by what their description says, so new ones added in the CMS land in the right column.
@@ -9,10 +10,11 @@ const columns = [
   { key: 'edu', title: 'Education' },
   { key: 'work', title: 'Work' },
   { key: 'comp', title: 'Competitions' },
-  { key: 'pub', title: 'Published & Leadership' },
+  { key: 'pub', title: 'Published, Leadership & Service' },
 ];
 const kindOf = (e: { heading: string; meta?: string }, tag: string) => {
   const m = `${e.heading} ${e.meta ?? ''}`;
+  if (/Academic Excellence|University First Rank/.test(m)) return 'edu';
   if (/Competition|Winner|Honourable|Special Mention|Shortlisted|Top 50/.test(m) && !/Published Work/.test(m)) return 'comp';
   if (/Published Work|Leadership|Team Lead/.test(m)) return 'pub';
   if (/Full-Time|Part-Time|Intern|Trainee|Founder|Licensed|Research Assistant/.test(m)) return 'work';
@@ -30,6 +32,8 @@ const buckets: Record<string, any[]> = { edu: [], work: [], comp: [], pub: [] };
     });
   });
 });
+const service = extras.volunteer.map((v) => ({ year: '', heading: v.heading, parts: [v.meta] }));
+buckets.pub.push(...service);
 ---
 <Base title="CV">
   <section class="cv">
@@ -59,12 +63,29 @@ const buckets: Record<string, any[]> = { edu: [], work: [], comp: [], pub: [] };
         </section>
       ))}
     </div>
+    <div class="skills">
+      <section aria-labelledby="h-soft">
+        <h2 id="h-soft"><span>Software</span></h2>
+        <dl>{extras.software.map((g) => (<><dt>{g.level}</dt><dd>{g.items}</dd></>))}</dl>
+      </section>
+      <section aria-labelledby="h-lang">
+        <h2 id="h-lang"><span>Languages</span></h2>
+        <ul class="langs">{extras.languages.map((l) => (<li><strong>{l.name}</strong> {l.level}</li>))}</ul>
+      </section>
+    </div>
   </section>
 </Base>
 <style>
   .cv { width: 100%; max-width: 1360px; padding: 24px 8px 64px; display: flex; flex-direction: column; gap: 22px; }
   .top { display: flex; align-items: baseline; gap: 24px; }
   h1 { font-size: 48px; font-weight: 700; letter-spacing: -0.03em; line-height: 1; }
+  .skills { display: grid; grid-template-columns: 3fr 1fr; gap: 36px 32px; margin-top: 8px; }
+  dl { margin: 0; display: grid; grid-template-columns: 92px 1fr; gap: 8px 10px; font-size: 12.5px; line-height: 1.4; }
+  dt { font-weight: 700; color: var(--ink); }
+  dd { margin: 0; color: var(--muted); }
+  .langs { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: 12.5px; color: var(--muted); }
+  .langs strong { color: var(--ink); margin-right: 4px; }
+  @media (max-width: 800px) { .skills { grid-template-columns: 1fr; } }
   .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 36px 32px; align-items: start; }
   h2 { display: flex; align-items: baseline; justify-content: space-between; margin: 0 0 6px; padding-bottom: 12px; border-bottom: 2px solid var(--ink); font-size: 13px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
   h2 i { font-style: normal; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--muted); }
