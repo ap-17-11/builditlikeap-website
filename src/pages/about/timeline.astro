@@ -37,7 +37,7 @@ const href = (l?: string) => (l && l.startsWith('/') ? url(l) : l);
                     {it.roles && it.roles.map((r: any) => (
                       <div class="role">
                         <p class="sub">{r.role}{r.date && <em>{r.date}</em>}</p>
-                        <ul class="b">{r.bullets.map((b: any) => (<li>{b.text}</li>))}</ul>
+                        {r.bullets && <ul class="b">{r.bullets.map((b: any) => (<li>{b.text}</li>))}</ul>}
                       </div>
                     ))}
                   </li>
