@@ -178,7 +178,7 @@
  },
  {
   "id": "awards",
-  "title": "AWARDS & ACHIEVEMENTS",
+  "title": "AWARDS AND HONOURS",
   "items": [
    {
     "title": "Academic Excellence Award",
@@ -190,97 +190,56 @@
     "extra": "7 semesters, CUSAT",
     "loc": "Kerala, India",
     "yrs": "2017–2022"
+   },
+   {
+    "title": "Architecture Portfolio Competition Edition #3",
+    "sub": "Winner",
+    "extra": "Buildner",
+    "yrs": "2023"
+   },
+   {
+    "title": "Architectural Graphix",
+    "sub": "Honourable Mention",
+    "extra": "Archmello",
+    "yrs": "2023"
+   },
+   {
+    "title": "The Undergrad Thesis Project",
+    "sub": "Winner",
+    "extra": "Archdais",
+    "yrs": "2023"
+   },
+   {
+    "title": "Tiny House Competition",
+    "sub": "Top 50",
+    "extra": "Volume Zero",
+    "yrs": "2023"
+   },
+   {
+    "title": "The Great Portfolio",
+    "sub": "Special Mention",
+    "extra": "Architectural Portfolio of the Year Award",
+    "yrs": "2022"
+   },
+   {
+    "title": "Architectural Thesis Awards",
+    "sub": "Honourable Mention",
+    "extra": "Mango Architecture",
+    "yrs": "2022"
+   },
+   {
+    "title": "An Urban Escape",
+    "sub": "Winner (2nd)",
+    "extra": "Archbook",
+    "yrs": "2020"
+   },
+   {
+    "title": "Annual NASA Design Competition",
+    "sub": "Shortlisted",
+    "extra": "National Association of Students of Architecture India",
+    "yrs": "2020"
    }
   ]
- },
- {
-  "id": "competitions",
-  "title": "COMPETITION HONOURS",
-  "items": [
-   {
-    "lead": "Winner",
-    "text": "Architecture Portfolio Competition Edition #3 by Buildner",
-    "yrs": "2023"
-   },
-   {
-    "lead": "Honourable Mention",
-    "text": "Architectural Graphix by Archmello",
-    "yrs": "2023"
-   },
-   {
-    "lead": "Winner",
-    "text": "The Undergrad Thesis Project by Archdais",
-    "yrs": "2023"
-   },
-   {
-    "lead": "Top 50",
-    "text": "Tiny House Competition by Volume Zero",
-    "yrs": "2023"
-   },
-   {
-    "lead": "Special Mention",
-    "text": "The Great Portfolio",
-    "yrs": "2022"
-   },
-   {
-    "lead": "Honourable Mention",
-    "text": "Architectural Thesis Awards by Mango Architecture",
-    "yrs": "2022"
-   },
-   {
-    "lead": "Winner (2nd)",
-    "text": "An Urban Escape by Archbook",
-    "yrs": "2020"
-   },
-   {
-    "lead": "Shortlisted",
-    "text": "NASA Design Competition",
-    "yrs": "2020"
-   }
-  ],
-  "style": "lead"
- },
- {
-  "id": "languages",
-  "title": "LANGUAGES",
-  "items": [
-   {
-    "lead": "English",
-    "text": "(Full Professional Proficiency)"
-   },
-   {
-    "lead": "Malayalam",
-    "text": "(Native Proficiency)"
-   },
-   {
-    "lead": "Tamil",
-    "text": "(Professional Working Proficiency)"
-   },
-   {
-    "lead": "Hindi",
-    "text": "(Professional Working Proficiency)"
-   }
-  ],
-  "style": "lead"
- },
- {
-  "id": "software",
-  "title": "SOFTWARE PROFICIENCY",
-  "items": [
-   {
-    "lead": "Advanced",
-    "text": "Grasshopper, Rhinoceros, Revit, Sketchup, Twinmotion, Lumion, VRay, AutoCAD, Photoshop, Illustrator, Indesign"
-   },
-   {
-    "lead": "Intermediate",
-    "text": "ArchiCAD, After Effects, Premiere Pro, Office Suite, Enscape, D5, 3D printing, vibe-coding"
-   },
-   {
-    "lead": "Beginner",
-    "text": "3DS Max, MAYA, Blender, Corona, Keyshot"
-   }
-  ],
-  "style": "block"
  },
  {
   "id": "hobbies",
