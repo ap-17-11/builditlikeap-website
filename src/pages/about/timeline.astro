@@ -6,7 +6,7 @@ import cv from '../../config/cv.json';
 // The CV, laid out like the PDF: one column per section, in a looping row you can step through with the arrows.
 const href = (l?: string) => (l && l.startsWith('/') ? url(l) : l);
 ---
-<Base title="CV">
+<Base title="CV" theme="light">
   <section class="cv">
     <div class="top">
       <a class="back" href={url('/about')}>←&nbsp; About</a>
@@ -116,7 +116,7 @@ const href = (l?: string) => (l && l.startsWith('/') ? url(l) : l);
   /* without script: a plain scrolling row */
   .car:not(.is-live) .viewport { overflow-x: auto; }
   .car:not(.is-live) .arrow { display: none; }
-  h2 { margin: 0 0 6px; padding-bottom: 12px; border-bottom: 2px solid var(--ink); font-size: 13px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
+  h2 { margin: 0 0 6px; padding-bottom: 12px; border-bottom: 2px solid var(--accent); font-size: 13px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
   ol { list-style: none; margin: 0; padding: 0; }
   .item { padding: 12px 0 14px; border-bottom: 1px solid var(--line); transition: opacity 0.35s cubic-bezier(0.16, 1, 0.3, 1); }
   /* hover one entry and everything else on the page steps back, in every section */
