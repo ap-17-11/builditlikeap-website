@@ -16,7 +16,7 @@ const categories = ['Architecture', 'Computational Design', 'Research'];
 // the same years as before, plus any newer one that a project uses
 const years = [...new Set(['2026', '2025', '2024', '2023', '2022', '2021', '2020', ...cards.map((c) => c.year).filter((y) => Number(y) > 2026)])].sort().reverse();
 ---
-<Base title="Works">
+<Base title="Works" theme="dark">
   <ScrollHint target="About" href={url('/about')} direction="up" />
   <section class="works">
     <h1>WORKS</h1>
@@ -34,8 +34,8 @@ const years = [...new Set(['2026', '2025', '2024', '2023', '2022', '2021', '2020
   .gallery { width: 100%; padding-top: 56px; }
   .filters { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding-bottom: 34px; }
   .filters__row { display: flex; flex-wrap: wrap; gap: 8px; }
-  .filters button { font: 600 12px/1em var(--font); letter-spacing: 0.03em; color: var(--text); background: #fff; border: 1px solid #e6e6e6; border-radius: 100px; padding: 7px 14px; cursor: pointer; }
-  .filters button[aria-pressed='true'] { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .filters button { font: 600 12px/1em var(--font); letter-spacing: 0.03em; color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: 100px; padding: 7px 14px; cursor: pointer; }
+  .filters button[aria-pressed='true'] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
   .gallery__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 10px 0 40px; justify-items: center; }
   @media (min-width: 1200px) {
     .works { padding: 72px 0 120px; }

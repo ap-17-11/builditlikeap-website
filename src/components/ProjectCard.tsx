@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from 'react';
  */
 export interface Card { slug: string; title: string; category: string; year: string; type: string; location: string; image: string; href: string }
 
-const TEXT = '#0A0A0A', MUTED = '#6E6E6E', HAIRLINE = '#E6E6E6', ACCENT = '#E75000';
+const TEXT = 'var(--text)', MUTED = 'var(--muted)', HAIRLINE = 'var(--line)', ACCENT = 'var(--accent)';
 
 function seeded(n: number) {
   let t = (n + 1) * 1831565813;
@@ -73,15 +73,15 @@ export default function ProjectCard({ card, index, touch, tapped, onTapOpen }: P
       }}
     >
       <div style={{
-        position: 'absolute', top: 0, left: 0, width: '100%', background: '#FFF', borderRadius: 12,
+        position: 'absolute', top: 0, left: 0, width: '100%', background: 'var(--surface)', borderRadius: 12,
         border: `2px solid ${active ? ACCENT : HAIRLINE}`,
-        boxShadow: active ? '0 30px 70px -28px rgba(10,10,10,0.30)' : '0 12px 30px -24px rgba(10,10,10,0.16)',
+        boxShadow: active ? '0 30px 70px -28px var(--shadow)' : '0 12px 30px -24px var(--shadow)',
         transform: `translate(${driftX}px, ${driftY + (active && !touch ? lift : 0)}px) rotate(${active ? 0 : tilt}deg) scale(${active ? grow : 1})`,
         transformOrigin: origin,
         transition: 'transform 0.5s cubic-bezier(0.22,1,0.36,1), border-color 0.35s ease, box-shadow 0.45s ease',
         overflow: 'hidden',
       }}>
-        <div style={{ position: 'relative', width: '100%', height: imgH, background: '#F1F1F1', overflow: 'hidden' }}>
+        <div style={{ position: 'relative', width: '100%', height: imgH, background: 'var(--surface-2)', overflow: 'hidden' }}>
           {card.image && (
             <img src={card.image} alt={card.title} loading="lazy" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', filter: active ? 'grayscale(0)' : 'grayscale(1)', transform: active ? 'scale(1.04)' : 'scale(1)', transition: 'filter 0.55s ease, transform 0.6s cubic-bezier(0.22,1,0.36,1)' }} />
           )}

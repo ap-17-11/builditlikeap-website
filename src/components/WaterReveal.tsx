@@ -1,11 +1,11 @@
 import { useEffect, useRef } from 'react';
 
-/** A white surface the cursor wipes away to reveal a moving accent glow. */
+/** An orange surface the cursor wipes away to reveal a moving accent glow. */
 type RGB = [number, number, number];
-const WATER = '#FFFFFF', ACCENT = '#E75000';
+const ACCENT = '#FF9A3D';
 const BRUSH = 210, FADE = 0.012, SOFTNESS = 0.72, DRIFT = 1, SMOOTHING = 0.13, MOBILE_SCALE = 0.44;
 const mix = (a: RGB, b: RGB, t: number) => `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(', ')})`;
-const accentRGB: RGB = [231, 80, 0];
+const accentRGB: RGB = [255, 154, 61];
 
 export default function WaterReveal() {
   const host = useRef<HTMLDivElement>(null);
@@ -18,7 +18,7 @@ export default function WaterReveal() {
     const ctx = cv.getContext('2d'), mctx = mask.getContext('2d'), gctx = grey.getContext('2d');
     if (!ctx || !mctx || !gctx) return;
     const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
-    const deep = mix(accentRGB, [0, 0, 0], 0.5), soft = mix(accentRGB, [255, 255, 255], 0.15);
+    const deep = mix(accentRGB, [0, 0, 0], 0.3), soft = mix(accentRGB, [255, 255, 255], 0.15);
     const p = { x: 0, y: 0, sx: 0, sy: 0, psx: 0, psy: 0, active: false };
     let w = 0, h = 0, scale = 1, time = 0, raf = 0;
 
@@ -71,7 +71,7 @@ export default function WaterReveal() {
       p.psx = p.sx; p.psy = p.sy;
     };
 
-    const gradient = () => {
+    const gradient = (ctx: CanvasRenderingContext2D) => {
       const t = time * 0.0004 * DRIFT;
       const cx = w * (0.5 + 0.26 * Math.sin(t)), cy = h * (0.5 + 0.26 * Math.cos(t * 1.3));
       const g = ctx.createRadialGradient(cx, cy, 0, w * 0.5, h * 0.5, Math.hypot(w, h) * 0.72);
@@ -93,13 +93,13 @@ export default function WaterReveal() {
       mctx.fillStyle = `rgba(0,0,0,${FADE})`;
       mctx.fillRect(0, 0, w, h);
       stamp();
-      gradient();
+      // the glow is drawn on its own layer, cut to the brush mask, then laid over the page
       gctx.globalCompositeOperation = 'source-over';
       gctx.clearRect(0, 0, w, h);
-      gctx.fillStyle = WATER;
-      gctx.fillRect(0, 0, w, h);
-      gctx.globalCompositeOperation = 'destination-out';
+      gradient(gctx);
+      gctx.globalCompositeOperation = 'destination-in';
       gctx.drawImage(mask, 0, 0, w, h);
+      ctx.clearRect(0, 0, w, h);
       ctx.drawImage(grey, 0, 0, w, h);
       raf = requestAnimationFrame(render);
     };
@@ -115,7 +115,7 @@ export default function WaterReveal() {
   }, []);
 
   return (
-    <div ref={host} style={{ position: 'relative', width: '100%', height: '100%', overflow: 'hidden', background: WATER }}>
+    <div ref={host} style={{ position: 'relative', width: '100%', height: '100%', overflow: 'hidden' }}>
       <canvas ref={canvas} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', display: 'block' }} />
     </div>
   );
