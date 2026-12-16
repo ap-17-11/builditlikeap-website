@@ -58,17 +58,14 @@ a { color: inherit; }
   -webkit-mask-image: linear-gradient(to bottom, #000 45%, transparent); mask-image: linear-gradient(to bottom, #000 45%, transparent);
 }
 .nav__name, .nav__search { display: none; }
-.nav__links { display: flex; align-items: center; gap: 9px; }
+.nav__links { display: flex; align-items: center; gap: 36px; } /* wider than two pill paddings (2 x 14px), so a highlighted pill never touches its neighbour */
 .nav__links a {
   font-size: 11px; font-weight: 500; letter-spacing: 0.6px; line-height: 1.2em;
   text-transform: uppercase; text-decoration: none;
-  padding: 6px 0; margin: -6px 0; border-radius: 100px;
+  padding: 6px 14px; margin: -6px -14px; border-radius: 100px;
   transition: color 0.25s ease-in-out, background-color 0.25s ease-in-out;
 }
 .nav__links a:hover, .nav__links a[aria-current='page'] { color: var(--on-accent); background: var(--accent); }
-/* the current page's pill takes its own space; hovering another link does not shift the row */
-.nav__links a:hover { padding: 6px 14px; margin: -6px -14px; }
-.nav__links a[aria-current='page'] { padding: 6px 14px; margin: -6px 0; }
 .footer {
   width: calc(100% + 44px); margin: 0 -22px; padding: 24px 0;
   text-align: center; font-size: 13px; font-weight: 300; letter-spacing: 1px; color: var(--muted);
@@ -85,7 +82,7 @@ a { color: inherit; }
   }
   .nav__name:hover { opacity: 0.7; transform: scale(1.1); }
   .nav__search { display: block; width: 18px; height: 18px; }
-  .nav__links { gap: 24px; }
+  .nav__links { gap: 44px; }
   .footer { width: calc(100% + 96px); margin: 0 -48px; }
 }
 
