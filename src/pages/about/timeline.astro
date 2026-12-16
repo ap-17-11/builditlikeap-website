@@ -139,37 +139,25 @@ const label = (l: string) => abs(l).replace(/^https?:\/\/(www\.)?/, '').replace(
   @media (hover: hover) and (pointer: fine) {
     .track:has(.item:hover) .item:not(:hover) { opacity: 0.35; }
   }
-  /* everything reads from the left edge: place and years sit under the title */
+  /* everything left-aligned: place and years each get their own line under the title */
   .row { display: block; }
   .l { min-width: 0; }
-  .r { display: flex; flex-wrap: wrap; align-items: baseline; margin-top: 1px; font-size: 12.5px; line-height: 1.35; text-align: left; }
-  .r span + span::before { content: '·'; margin: 0 6px; color: var(--muted); font-weight: 400; }
+  .r { display: flex; flex-direction: column; align-items: flex-start; margin-top: 1px; text-align: left; font-size: 12.5px; line-height: 1.35; }
   .loc { font-weight: 700; color: var(--ink); }
   .yrs { font-weight: 400; color: var(--ink); white-space: nowrap; }
 
   /* institution / employer: Barlow Black, capitals */
   h3 { font-size: 12.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.01em; line-height: 1.25; color: var(--ink); }
   .sub { margin-top: 1px; font-size: 12.5px; font-weight: 700; line-height: 1.3; color: var(--ink); }
-  .extra { font-size: 12.5px; font-weight: 400; line-height: 1.35; color: var(--ink); }
+  .extra { font-size: 12.5px; font-weight: 400; line-height: 1.35; color: var(--grey); }
   .link { display: block; font-size: 12.5px; line-height: 1.3; color: var(--accent); text-decoration: underline; text-underline-offset: 2px; text-decoration-thickness: 1px; }
   .link:hover { text-decoration-thickness: 2px; }
-  .role { margin-top: 3px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; }
-  .role .r { margin-top: 0; }
-  .role .r span + span::before { content: none; }
+  .role { margin-top: 3px; }
   .role .sub { margin-top: 0; }
   .role + .role { margin-top: 5px; }
 
-  /* leadership, volunteer, published, awards: grey bullet lines with the year on the right */
-  .col--plain .item { position: relative; padding-left: 16px; padding-bottom: 12px; }
-  .col--plain .item::before, .col--lead .item::before { content: ''; position: absolute; left: 4px; top: 0.56em; width: 4px; height: 4px; border-radius: 50%; background: var(--grey); }
-  .col--plain h3 { font-size: 12.5px; font-weight: 500; text-transform: none; letter-spacing: 0; color: var(--grey); }
-  .col--plain .sub { font-weight: 400; color: var(--grey); }
-  /* competitions, languages: black bullets, bold lead-in, grey detail */
-  .col--lead .item { position: relative; padding-left: 16px; padding-bottom: 7px; }
-  .col--lead .item::before { background: var(--ink); }
-  .col--lead .row { display: flex; flex-direction: row-reverse; justify-content: flex-end; align-items: baseline; gap: 12px; }
-  .col--lead .l { flex: 1; min-width: 0; }
-  .col--lead .r { display: block; flex: none; width: 34px; margin: 0; font-variant-numeric: tabular-nums; }
+  /* competitions, languages, software: bold lead-in, grey detail, same left edge as everything else */
+  .col--lead .item { padding-bottom: 9px; }
   .line { font-size: 12.5px; line-height: 1.35; color: var(--grey); }
   .line strong { font-weight: 700; color: var(--ink); }
   /* software: bold level, grey list */

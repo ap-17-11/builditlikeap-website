@@ -102,23 +102,23 @@
   "items": [
    {
     "title": "ANDC Design Competition",
-    "sub": "Led student team, NASA India",
-    "yrs": "2019"
+    "yrs": "2019",
+    "extra": "Led student team, NASA India"
    },
    {
     "title": "Claygrid Annual Workshop",
-    "sub": "Coordinator · Trivandrum",
-    "yrs": "2022"
+    "yrs": "2022",
+    "extra": "Coordinator · Trivandrum"
    },
    {
     "title": "Elysian: Churches of Trivandrum Vol II",
-    "sub": "Documentation team",
-    "yrs": "2020"
+    "yrs": "2020",
+    "extra": "Documentation team"
    },
    {
     "title": "NASA Convention Zone 6",
-    "sub": "Design & events · MOLEDRO 2019",
-    "yrs": "2019"
+    "yrs": "2019",
+    "extra": "Design & events · MOLEDRO 2019"
    }
   ],
   "style": "plain"
@@ -129,11 +129,11 @@
   "items": [
    {
     "title": "Beyond Bricks",
-    "sub": "Tribute to Laurie Baker · IIA, Claygrid"
+    "extra": "Tribute to Laurie Baker · IIA, Claygrid"
    },
    {
     "title": "NSS Housing Construction",
-    "sub": "Built a home for a low-income family"
+    "extra": "Built a home for a low-income family"
    }
   ],
   "style": "plain"
@@ -155,13 +155,13 @@
   "items": [
    {
     "title": "Rejuvenating Venice of the East",
-    "sub": "Kainakary, Alappuzha",
-    "yrs": "2021"
+    "yrs": "2021",
+    "extra": "Kainakary, Alappuzha"
    },
    {
     "title": "Antaraani Thagginchadam",
-    "sub": "Telangana State Urban Centre of Excellence",
-    "yrs": "2022"
+    "yrs": "2022",
+    "extra": "Telangana State Urban Centre of Excellence"
    },
    {
     "title": "Elysian: Churches of Trivandrum Vol II",
@@ -176,13 +176,13 @@
   "items": [
    {
     "title": "Academic Excellence Award",
-    "sub": "First position, Architectural Thesis",
-    "yrs": "2022"
+    "yrs": "2022",
+    "extra": "First position, Architectural Thesis"
    },
    {
     "title": "University First Rank",
-    "sub": "7 semesters · CUSAT",
-    "yrs": "2017–2022"
+    "yrs": "2017–2022",
+    "extra": "7 semesters · CUSAT"
    }
   ],
   "style": "plain"
