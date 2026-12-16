@@ -1,6 +1,6 @@
 :root, [data-theme='light'] {
   --bg: #fff; --bg-rgb: 255, 255, 255;
-  --accent: #e75000; --on-accent: #fff;
+  --accent: #fa5a00; --on-accent: #fff;
   --ink: rgb(23, 23, 23);
   --text: rgb(10, 10, 10);
   --muted: rgb(112, 112, 118);
@@ -11,17 +11,17 @@
 }
 /* Text pages: orange ground, near-black ink */
 [data-theme='orange'] {
-  --bg: #f25a00; --bg-rgb: 242, 90, 0;
-  --accent: #16110d; --on-accent: #ff8a2b;
+  --bg: #ff6a00; --bg-rgb: 255, 106, 0;
+  --accent: #16110d; --on-accent: #ff9a3d;
   --ink: #16110d; --text: #16110d; --muted: rgba(22, 17, 13, 0.7);
   --surface: rgba(255, 255, 255, 0.16); --surface-2: rgba(22, 17, 13, 0.12); --line: rgba(22, 17, 13, 0.24); --line-strong: rgba(22, 17, 13, 0.4);
-  --nav-bg: rgba(242, 90, 0, 0.5); --nav-edge: rgba(255, 255, 255, 0.22); --foot-bg: transparent;
+  --nav-bg: rgba(255, 106, 0, 0.5); --nav-edge: rgba(255, 255, 255, 0.22); --foot-bg: transparent;
   --shadow: rgba(60, 20, 0, 0.35);
 }
 /* Image pages: warm black ground, orange accent */
 [data-theme='dark'] {
   --bg: #100d0b; --bg-rgb: 16, 13, 11;
-  --accent: #ff7a1f; --on-accent: #16110d;
+  --accent: #ff8226; --on-accent: #16110d;
   --ink: #f3ece4; --text: #f3ece4; --muted: #a39a91;
   --surface: #1b1714; --surface-2: #241f1b; --line: rgba(255, 255, 255, 0.14); --line-strong: rgba(255, 255, 255, 0.3);
   --nav-bg: rgba(16, 13, 11, 0.62); --nav-edge: rgba(255, 255, 255, 0.08); --foot-bg: transparent;
@@ -30,7 +30,7 @@
 *, *::before, *::after { box-sizing: border-box; }
 html { background: var(--bg); }
 body { margin: 0; padding: 0; }
-[data-theme='orange'] body::before { content: ''; position: fixed; inset: 0; z-index: -1; background: linear-gradient(160deg, #ff7a1f 0%, #f25a00 55%, #e04e00 100%); pointer-events: none; }
+[data-theme='orange'] body::before { content: ''; position: fixed; inset: 0; z-index: -1; background: linear-gradient(160deg, #ff9638 0%, #ff6a00 55%, #f55c00 100%); pointer-events: none; }
 body {
   color: var(--text);
   font-family: var(--font);
