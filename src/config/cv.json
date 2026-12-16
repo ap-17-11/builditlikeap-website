@@ -101,27 +101,31 @@
   "title": "LEADERSHIP",
   "items": [
    {
-    "title": "ANDC Design Competition",
-    "yrs": "2019",
-    "extra": "Led student team, NASA India"
+    "title": "Annual NASA Design Competition (ANDC)",
+    "sub": "Led student team",
+    "extra": "Concept and design development",
+    "yrs": "2019"
    },
    {
-    "title": "Claygrid Annual Workshop",
-    "yrs": "2022",
-    "extra": "Coordinator · Trivandrum"
+    "title": "Claygrid Annual Architecture Workshop",
+    "sub": "Coordinator",
+    "extra": "Workshop and seminars",
+    "loc": "Trivandrum, Kerala, India",
+    "yrs": "2022"
    },
    {
     "title": "Elysian: Churches of Trivandrum Vol II",
-    "yrs": "2020",
-    "extra": "Documentation team"
+    "sub": "Documentation and co-design team",
+    "extra": "Carmel Hill Church and Monastery",
+    "yrs": "2020"
    },
    {
-    "title": "NASA Convention Zone 6",
-    "yrs": "2019",
-    "extra": "Design & events · MOLEDRO 2019"
+    "title": "Zonal NASA Convention, Zone 6 (MOLEDRO 2019)",
+    "sub": "Graphic design and spot events",
+    "loc": "Kerala, India",
+    "yrs": "2019"
    }
-  ],
-  "style": "plain"
+  ]
  },
  {
   "id": "volunteer",
@@ -129,14 +133,16 @@
   "items": [
    {
     "title": "Beyond Bricks",
-    "extra": "Tribute to Laurie Baker · IIA, Claygrid"
+    "sub": "Volunteer",
+    "extra": "Brick installations, tribute to Ar. Laurie Baker for the IIA",
+    "loc": "Kerala, India"
    },
    {
-    "title": "NSS Housing Construction",
-    "extra": "Built a home for a low-income family"
+    "title": "National Service Scheme (NSS) Housing Construction",
+    "sub": "Volunteer",
+    "extra": "Built a house for a low-income family"
    }
-  ],
-  "style": "plain"
+  ]
  },
  {
   "id": "recognition",
@@ -155,20 +161,20 @@
   "items": [
    {
     "title": "Rejuvenating Venice of the East",
-    "yrs": "2021",
-    "extra": "Kainakary, Alappuzha"
+    "extra": "Living with the Floods",
+    "loc": "Kainakary, Alappuzha",
+    "yrs": "2021"
    },
    {
     "title": "Antaraani Thagginchadam",
-    "yrs": "2022",
-    "extra": "Telangana State Urban Centre of Excellence"
+    "extra": "Telangana State Urban Centre of Excellence",
+    "yrs": "2022"
    },
    {
     "title": "Elysian: Churches of Trivandrum Vol II",
     "yrs": "2020"
    }
-  ],
-  "style": "plain"
+  ]
  },
  {
   "id": "awards",
@@ -176,16 +182,16 @@
   "items": [
    {
     "title": "Academic Excellence Award",
-    "yrs": "2022",
-    "extra": "First position, Architectural Thesis"
+    "extra": "First position, Architectural Thesis",
+    "yrs": "2022"
    },
    {
     "title": "University First Rank",
-    "yrs": "2017–2022",
-    "extra": "7 semesters · CUSAT"
+    "extra": "7 semesters, CUSAT",
+    "loc": "Kerala, India",
+    "yrs": "2017–2022"
    }
-  ],
-  "style": "plain"
+  ]
  },
  {
   "id": "competitions",
