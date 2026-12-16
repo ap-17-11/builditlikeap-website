@@ -73,7 +73,13 @@ const href = (l?: string) => (l && l.startsWith('/') ? url(l) : l);
       viewport.style.transition = animate && !reduce ? 'height 0.5s cubic-bezier(0.16, 1, 0.3, 1)' : 'none';
       viewport.style.height = h + 'px';
     };
+    const edges = () => {
+      const r = viewport.getBoundingClientRect(), w = document.documentElement.clientWidth;
+      car.style.setProperty('--edge-l', r.left + 'px');
+      car.style.setProperty('--edge-r', (w - r.right) + 'px');
+    };
     const place = (animate: boolean) => {
+      edges();
       track.style.transition = animate && !reduce ? 'transform 0.6s cubic-bezier(0.16, 1, 0.3, 1)' : 'none';
       track.style.transform = `translate3d(${-pos * step()}px,0,0)`;
     };
@@ -137,8 +143,9 @@ const href = (l?: string) => (l && l.startsWith('/') ? url(l) : l);
   .role .sub { margin-top: 0; }
   /* arrows: on both sides, always in reach */
   .arrow { position: fixed; top: 50%; z-index: 15; translate: 0 -50%; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; font: 500 20px/1 var(--font); color: var(--text); background: transparent; border: 1px solid var(--line-strong); cursor: pointer; transition: background-color 0.25s cubic-bezier(0.16, 1, 0.3, 1), color 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s cubic-bezier(0.16, 1, 0.3, 1), transform 0.2s cubic-bezier(0.16, 1, 0.3, 1); touch-action: manipulation; }
-  .arrow--prev { left: 12px; }
-  .arrow--next { right: 12px; }
+  .arrow--prev { left: max(4px, calc(var(--edge-l, 60px) - 56px)); }
+  .arrow--next { right: max(4px, calc(var(--edge-r, 60px) - 56px)); }
+  @media (min-width: 960px) { .arrow { width: 44px; height: 44px; font-size: 18px; } .car, .top { padding-inline: clamp(60px, 5vw, 76px); } }
   .arrow:active { transform: scale(0.94); }
   @media (hover: hover) and (pointer: fine) { .arrow:hover { background: var(--accent); border-color: var(--accent); color: var(--on-accent); } }
   @media (max-width: 959px) { .arrow { top: auto; bottom: 18px; translate: none; width: 44px; height: 44px; } }
