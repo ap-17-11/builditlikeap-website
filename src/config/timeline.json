@@ -151,11 +151,15 @@
   },
   {
     "year": "2026",
-    "tag": "Work",
+    "tag": "Work & Education",
     "entries": [
       {
         "heading": "Perkins&Will",
         "meta": "Summer Intern, Digital Practice · Boston, MA, USA"
+      },
+      {
+        "heading": "Entrepreneurship in the Built Environment",
+        "meta": "MIT · MAD.802 / 1.462 / 11.345 · Cambridge, MA, USA · Fall 2026"
       }
     ]
   }
