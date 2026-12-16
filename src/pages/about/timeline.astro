@@ -83,7 +83,7 @@ const href = (l?: string) => (l && l.startsWith('/') ? url(l) : l);
       place(false); fit(false);
     };
     const go = (d: number) => {
-      if (busy) return;
+      if (busy || matchMedia('(max-width: 639px)').matches) return;
       busy = true; pos += d; place(true); fit(true);
       if (reduce) settle(); else window.setTimeout(settle, 620);
     };
@@ -143,6 +143,13 @@ const href = (l?: string) => (l && l.startsWith('/') ? url(l) : l);
   @media (hover: hover) and (pointer: fine) { .arrow:hover { background: var(--accent); border-color: var(--accent); color: var(--on-accent); } }
   @media (max-width: 959px) { .arrow { top: auto; bottom: 18px; translate: none; width: 44px; height: 44px; } }
   @media (min-width: 1200px) { h1 { font-size: 64px; } .cv { padding-top: 28px; } }
-  @media (max-width: 600px) { .cv { padding-top: 20px; padding-bottom: 96px; } h1 { font-size: 40px; } .car { padding: 0; } }
+  @media (max-width: 600px) { .cv { padding-top: 20px; padding-bottom: 48px; } h1 { font-size: 40px; } .car { padding: 0; } }
+  /* phone: no carousel, no arrows. Just one long page of sections, scrolled down */
+  @media (max-width: 639px) {
+    .arrow, .col[aria-hidden='true'] { display: none !important; }
+    .viewport { height: auto !important; overflow: visible; }
+    .track { flex-direction: column; gap: 36px; transform: none !important; transition: none !important; }
+    .col { flex: none; width: 100%; }
+  }
   @media (prefers-reduced-motion: reduce) { .arrow, .item { transition: none; } }
 </style>
