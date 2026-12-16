@@ -3,8 +3,9 @@ import Base from '../../layouts/Base.astro';
 import { url } from '../../lib/url';
 import cv from '../../config/cv.json';
 
-// The CV, laid out like the PDF: one column per section, in a looping row you can step through with the arrows.
-const href = (l?: string) => (l && l.startsWith('/') ? url(l) : l);
+// The CV, set like the PDF: one column per section, in a looping row you can step through with the arrows.
+const abs = (l: string) => (l.startsWith('/') ? 'https://www.builditlikeap.com' + l : l);
+const label = (l: string) => abs(l).replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
 ---
 <Base title="CV" theme="light">
   <section class="cv">
@@ -19,25 +20,32 @@ const href = (l?: string) => (l && l.startsWith('/') ? url(l) : l);
       <div class="viewport" data-viewport>
         <div class="track" data-track>
           {cv.map((s: any) => (
-            <section class="col" data-col aria-labelledby={`h-${s.id}`}>
+            <section class={`col col--${s.style || 'entry'}`} data-col aria-labelledby={`h-${s.id}`}>
               <h2 id={`h-${s.id}`}>{s.title}</h2>
               <ol>
                 {s.items.map((it: any) => (
                   <li class="item">
-                    {it.title && <h3>{it.link ? <a href={href(it.link)} target={it.link.startsWith('http') ? '_blank' : undefined} rel={it.link.startsWith('http') ? 'noopener' : undefined}>{it.title}</a> : it.title}</h3>}
-                    {it.sub && <p class="sub">{it.sub}</p>}
-                    {it.extra && <p class="extra">{it.extra}</p>}
-                    {it.lead && <p class="line"><strong>{it.lead}</strong>{it.text && <span> {it.text}</span>}{it.date && <em>{it.date}</em>}</p>}
-                    {!it.lead && !it.title && it.text && <p class="line"><span>{it.text}</span>{it.date && <em>{it.date}</em>}</p>}
-                    {it.title && it.text && <p class="extra">{it.text}</p>}
-                    {it.when && <p class="when">{it.when}</p>}
-                    {it.bullets && (
-                      <ul class="b">{it.bullets.map((b: any) => (<li>{b.text}{b.date && <em>{b.date}</em>}</li>))}</ul>
+                    {(it.title || it.lead || it.text) && (
+                      <div class="row">
+                        <div class="l">
+                          {it.title && <h3>{it.title}</h3>}
+                          {it.link && <a class="link" href={it.link.startsWith('/') ? url(it.link) : it.link} target={it.link.startsWith('http') ? '_blank' : undefined} rel={it.link.startsWith('http') ? 'noopener' : undefined}>{label(it.link)}</a>}
+                          {it.sub && <p class="sub">{it.sub}</p>}
+                          {it.extra && <p class="extra">{it.extra}</p>}
+                          {(it.lead || it.text) && <p class="line">{it.lead && <strong>{it.lead}</strong>}{it.text && <span>{it.lead ? ' ' : ''}{it.text}</span>}</p>}
+                        </div>
+                        {(it.loc || it.yrs) && (
+                          <div class="r">
+                            {it.loc && <span class="loc">{it.loc}</span>}
+                            {it.yrs && <span class="yrs">{it.yrs}</span>}
+                          </div>
+                        )}
+                      </div>
                     )}
                     {it.roles && it.roles.map((r: any) => (
-                      <div class="role">
-                        <p class="sub">{r.role}{r.date && <em>{r.date}</em>}</p>
-                        {r.bullets && <ul class="b">{r.bullets.map((b: any) => (<li>{b.text}</li>))}</ul>}
+                      <div class="row role">
+                        <div class="l"><p class="sub">{r.role}</p></div>
+                        {r.date && <div class="r"><span class="yrs">{r.date}</span></div>}
                       </div>
                     ))}
                   </li>
@@ -109,54 +117,82 @@ const href = (l?: string) => (l && l.startsWith('/') ? url(l) : l);
   }
 </script>
 <style>
-  .cv { width: 100%; max-width: 1480px; padding: 24px 8px 64px; display: flex; flex-direction: column; gap: 22px; }
+  /* Structure follows the PDF (hairline rules, caps for institutions, bold roles, grey detail, places and years on the right) in the site's own font and colours */
+  .cv { --grey: var(--muted); width: 100%; max-width: 1480px; padding: 24px 8px 64px; display: flex; flex-direction: column; gap: 22px; }
   .top { display: flex; align-items: baseline; gap: 24px; padding: 0 clamp(0px, 4vw, 64px); }
   h1 { font-size: 48px; font-weight: 700; letter-spacing: -0.03em; line-height: 1; }
-  .car { position: relative; --gap: 32px; --vis: 1; padding: 0 clamp(0px, 4vw, 64px); }
+  .car { position: relative; --gap: 36px; --vis: 1; padding: 0 clamp(0px, 4vw, 64px); }
   .viewport { overflow: hidden; }
   .track { display: flex; gap: var(--gap); align-items: flex-start; will-change: transform; }
   .col { flex: 0 0 calc((100% - (var(--vis) - 1) * var(--gap)) / var(--vis)); min-width: 0; }
   @media (min-width: 640px) { .car { --vis: 2; } }
   @media (min-width: 960px) { .car { --vis: 3; } }
-  @media (min-width: 1280px) { .car { --vis: 4; } }
-  /* without script: a plain scrolling row */
+  @media (min-width: 1560px) { .car { --vis: 4; } }
   .car:not(.is-live) .viewport { overflow-x: auto; }
   .car:not(.is-live) .arrow { display: none; }
-  h2 { margin: 0 0 6px; padding-bottom: 12px; border-bottom: 2px solid var(--accent); font-size: 13px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
+
+  /* section heading: bold blue, 1px black rule */
+  h2 { margin: 0 0 12px; padding-bottom: 7px; border-bottom: 1px solid var(--ink); color: var(--accent); font-size: 15px; font-weight: 700; text-transform: uppercase; line-height: 1.2; letter-spacing: 0.01em; }
   ol { list-style: none; margin: 0; padding: 0; }
-  .item { padding: 12px 0 14px; border-bottom: 1px solid var(--line); transition: opacity 0.35s cubic-bezier(0.16, 1, 0.3, 1); }
+  .item { padding: 0 0 16px; transition: opacity 0.35s cubic-bezier(0.16, 1, 0.3, 1); }
   /* hover one entry and everything else on the page steps back, in every section */
   @media (hover: hover) and (pointer: fine) {
-    .track:has(.item:hover) .item:not(:hover) { opacity: 0.4; }
+    .track:has(.item:hover) .item:not(:hover) { opacity: 0.35; }
   }
-  h3 { font-size: 15px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.25; }
-  h3 a { text-decoration: none; }
-  .sub { margin-top: 3px; font-size: 13px; font-weight: 600; line-height: 1.35; }
-  .extra, .when { margin-top: 3px; font-size: 12.5px; line-height: 1.4; color: var(--muted); }
-  .line { font-size: 13px; line-height: 1.45; }
-  .line strong { font-weight: 700; }
-  em { font-style: normal; font-variant-numeric: tabular-nums; color: var(--muted); font-size: 12px; font-weight: 500; margin-left: 8px; white-space: nowrap; }
-  .b { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
-  .b li { position: relative; padding-left: 12px; font-size: 12.5px; line-height: 1.42; color: var(--muted); }
-  .b li::before { content: ''; position: absolute; left: 0; top: 0.62em; width: 4px; height: 4px; border-radius: 50%; background: currentColor; opacity: 0.7; }
-  .role { margin-top: 10px; }
+  /* everything reads from the left edge: place and years sit under the title */
+  .row { display: block; }
+  .l { min-width: 0; }
+  .r { display: flex; flex-wrap: wrap; align-items: baseline; margin-top: 1px; font-size: 12.5px; line-height: 1.35; text-align: left; }
+  .r span + span::before { content: '·'; margin: 0 6px; color: var(--muted); font-weight: 400; }
+  .loc { font-weight: 700; color: var(--ink); }
+  .yrs { font-weight: 400; color: var(--ink); white-space: nowrap; }
+
+  /* institution / employer: Barlow Black, capitals */
+  h3 { font-size: 12.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.01em; line-height: 1.25; color: var(--ink); }
+  .sub { margin-top: 1px; font-size: 12.5px; font-weight: 700; line-height: 1.3; color: var(--ink); }
+  .extra { font-size: 12.5px; font-weight: 400; line-height: 1.35; color: var(--ink); }
+  .link { display: block; font-size: 12.5px; line-height: 1.3; color: var(--accent); text-decoration: underline; text-underline-offset: 2px; text-decoration-thickness: 1px; }
+  .link:hover { text-decoration-thickness: 2px; }
+  .role { margin-top: 3px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; }
+  .role .r { margin-top: 0; }
+  .role .r span + span::before { content: none; }
   .role .sub { margin-top: 0; }
-  /* arrows: on both sides, always in reach */
-  .arrow { position: fixed; top: 50%; z-index: 15; translate: 0 -50%; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; font: 500 20px/1 var(--font); color: var(--text); background: transparent; border: 1px solid var(--line-strong); cursor: pointer; transition: background-color 0.25s cubic-bezier(0.16, 1, 0.3, 1), color 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s cubic-bezier(0.16, 1, 0.3, 1), transform 0.2s cubic-bezier(0.16, 1, 0.3, 1); touch-action: manipulation; }
+  .role + .role { margin-top: 5px; }
+
+  /* leadership, volunteer, published, awards: grey bullet lines with the year on the right */
+  .col--plain .item { position: relative; padding-left: 16px; padding-bottom: 12px; }
+  .col--plain .item::before, .col--lead .item::before { content: ''; position: absolute; left: 4px; top: 0.56em; width: 4px; height: 4px; border-radius: 50%; background: var(--grey); }
+  .col--plain h3 { font-size: 12.5px; font-weight: 500; text-transform: none; letter-spacing: 0; color: var(--grey); }
+  .col--plain .sub { font-weight: 400; color: var(--grey); }
+  /* competitions, languages: black bullets, bold lead-in, grey detail */
+  .col--lead .item { position: relative; padding-left: 16px; padding-bottom: 7px; }
+  .col--lead .item::before { background: var(--ink); }
+  .col--lead .row { display: flex; flex-direction: row-reverse; justify-content: flex-end; align-items: baseline; gap: 12px; }
+  .col--lead .l { flex: 1; min-width: 0; }
+  .col--lead .r { display: block; flex: none; width: 34px; margin: 0; font-variant-numeric: tabular-nums; }
+  .line { font-size: 12.5px; line-height: 1.35; color: var(--grey); }
+  .line strong { font-weight: 700; color: var(--ink); }
+  /* software: bold level, grey list */
+  .col--block .line { color: var(--grey); }
+  .col--block .line strong { display: block; margin-bottom: 1px; }
+  .col--block .item { padding-bottom: 14px; }
+
+  /* arrows: on both sides, next to the text */
+  .arrow { position: fixed; top: 50%; z-index: 15; translate: 0 -50%; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; font: 500 20px/1 var(--font); color: var(--accent); background: var(--bg); border: 1px solid var(--accent); cursor: pointer; transition: background-color 0.25s cubic-bezier(0.16, 1, 0.3, 1), color 0.25s cubic-bezier(0.16, 1, 0.3, 1), transform 0.2s cubic-bezier(0.16, 1, 0.3, 1); touch-action: manipulation; }
   .arrow--prev { left: max(4px, calc(var(--edge-l, 60px) - 56px)); }
   .arrow--next { right: max(4px, calc(var(--edge-r, 60px) - 56px)); }
   @media (min-width: 960px) { .arrow { width: 44px; height: 44px; font-size: 18px; } .car, .top { padding-inline: clamp(60px, 5vw, 76px); } }
   .arrow:active { transform: scale(0.94); }
-  @media (hover: hover) and (pointer: fine) { .arrow:hover { background: var(--accent); border-color: var(--accent); color: var(--on-accent); } }
+  @media (hover: hover) and (pointer: fine) { .arrow:hover { background: var(--accent); color: var(--on-accent); } }
   @media (max-width: 959px) { .arrow { top: auto; bottom: 18px; translate: none; width: 44px; height: 44px; } }
   @media (min-width: 1200px) { h1 { font-size: 64px; } .cv { padding-top: 28px; } }
-  @media (max-width: 600px) { .cv { padding-top: 20px; padding-bottom: 48px; } h1 { font-size: 40px; } .car { padding: 0; } }
   /* phone: no carousel, no arrows. Just one long page of sections, scrolled down */
   @media (max-width: 639px) {
     .arrow, .col[aria-hidden='true'] { display: none !important; }
     .viewport { height: auto !important; overflow: visible; }
     .track { flex-direction: column; gap: 36px; transform: none !important; transition: none !important; }
     .col { flex: none; width: 100%; }
+    .cv { padding-top: 20px; padding-bottom: 48px; } h1 { font-size: 40px; } .car { padding: 0; }
   }
   @media (prefers-reduced-motion: reduce) { .arrow, .item { transition: none; } }
 </style>

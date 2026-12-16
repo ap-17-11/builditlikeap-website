@@ -1,48 +1,53 @@
 [
  {
   "id": "education",
-  "title": "Education",
+  "title": "EDUCATION",
   "items": [
    {
     "title": "Massachusetts Institute of Technology (MIT)",
     "sub": "Entrepreneurship in the Built Environment",
-    "when": "Cambridge, MA, USA · Fall 2026"
+    "yrs": "Fall 2026",
+    "loc": "Cambridge, MA, USA"
    },
    {
     "title": "Harvard University Graduate School of Design (GSD)",
     "sub": "Master of Architecture II (2 Yrs)",
-    "when": "Cambridge, MA, USA · 2025–2027"
+    "yrs": "2025–2027",
+    "loc": "Cambridge, MA, USA"
    },
    {
     "title": "Cochin University of Science and Technology",
     "sub": "Bachelor of Architecture (5 Yrs)",
     "extra": "Grade: First Class with Distinction",
-    "when": "Kerala, India · 2017–22"
+    "yrs": "2017–22",
+    "loc": "Kerala, India"
    },
    {
     "title": "Sarvodaya (Central) Vidyalaya",
     "sub": "High School",
     "extra": "CBSE · Computer Science",
-    "when": "Kerala, India · 2010–17"
+    "yrs": "2010–17",
+    "loc": "Kerala, India"
    }
   ]
  },
  {
   "id": "experience",
-  "title": "Professional Experience (3+ Yrs)",
+  "title": "PROFESSIONAL EXPERIENCE (3+ Yrs)",
   "items": [
    {
     "title": "Perkins&Will",
-    "when": "Boston, MA, USA · 2026",
     "roles": [
      {
       "role": "Summer Intern – Digital Practice"
      }
-    ]
+    ],
+    "yrs": "2026",
+    "loc": "Boston, MA, USA",
+    "link": "https://perkinswill.com"
    },
    {
     "title": "Tomohiro Hata Architect & Associates",
-    "when": "Kobe, Hyogo, Japan",
     "roles": [
      {
       "role": "Research Assistant (Part-Time)",
@@ -52,66 +57,75 @@
       "role": "Computational Designer (Full-Time)",
       "date": "2024"
      }
-    ]
+    ],
+    "loc": "Kobe, Hyogo, Japan",
+    "link": "https://www.hata-archi.com"
    },
    {
     "title": "Takashi Niwa Architects",
-    "when": "Hanoi, Vietnam / Tokyo, Japan · 2023–2024",
     "roles": [
      {
       "role": "Graduate Trainee (Full-Time)"
      }
-    ]
+    ],
+    "yrs": "2023–2024",
+    "loc": "Hanoi, Vietnam / Tokyo, Japan",
+    "link": "https://www.takashiniwa.com"
    },
    {
     "title": "Build.It.Like.AP",
-    "when": "Worldwide · 2022–Present",
     "roles": [
      {
       "role": "Founder / Computational Designer (Part-Time)"
      }
-    ]
+    ],
+    "yrs": "2022–Present",
+    "loc": "Worldwide",
+    "link": "https://www.builditlikeap.com"
    },
    {
     "title": "Malik Architecture",
-    "when": "Mumbai, India · 2021–2022",
     "roles": [
      {
       "role": "Trainee Architect (Full-Time)"
      }
-    ]
+    ],
+    "yrs": "2021–2022",
+    "loc": "Mumbai, India",
+    "link": "https://www.malikarchitecture.com"
    }
   ]
  },
  {
   "id": "leadership",
-  "title": "Leadership",
+  "title": "LEADERSHIP",
   "items": [
    {
     "title": "ANDC Design Competition",
     "sub": "Led student team, NASA India",
-    "when": "2019"
+    "yrs": "2019"
    },
    {
     "title": "Claygrid Annual Workshop",
     "sub": "Coordinator · Trivandrum",
-    "when": "2022"
+    "yrs": "2022"
    },
    {
     "title": "Elysian: Churches of Trivandrum Vol II",
     "sub": "Documentation team",
-    "when": "2020"
+    "yrs": "2020"
    },
    {
     "title": "NASA Convention Zone 6",
     "sub": "Design & events · MOLEDRO 2019",
-    "when": "2019"
+    "yrs": "2019"
    }
-  ]
+  ],
+  "style": "plain"
  },
  {
   "id": "volunteer",
-  "title": "Volunteer Services",
+  "title": "VOLUNTEER SERVICES",
   "items": [
    {
     "title": "Beyond Bricks",
@@ -121,126 +135,131 @@
     "title": "NSS Housing Construction",
     "sub": "Built a home for a low-income family"
    }
-  ]
+  ],
+  "style": "plain"
  },
  {
   "id": "recognition",
-  "title": "Professional Recognition",
+  "title": "PROFESSIONAL RECOGNITION",
   "items": [
    {
     "title": "Council of Architecture, India",
     "sub": "Licensed Architect: CA/2023/159138",
-    "when": "2023 – Present"
+    "yrs": "2023 – Present"
    }
   ]
  },
  {
   "id": "published",
-  "title": "Published Works",
+  "title": "PUBLISHED WORKS",
   "items": [
    {
     "title": "Rejuvenating Venice of the East",
     "sub": "Kainakary, Alappuzha",
-    "when": "2021"
+    "yrs": "2021"
    },
    {
     "title": "Antaraani Thagginchadam",
     "sub": "Telangana State Urban Centre of Excellence",
-    "when": "2022"
+    "yrs": "2022"
    },
    {
     "title": "Elysian: Churches of Trivandrum Vol II",
-    "when": "2020"
+    "yrs": "2020"
    }
-  ]
+  ],
+  "style": "plain"
  },
  {
   "id": "awards",
-  "title": "Awards & Achievements",
+  "title": "AWARDS & ACHIEVEMENTS",
   "items": [
    {
     "title": "Academic Excellence Award",
     "sub": "First position, Architectural Thesis",
-    "when": "2022"
+    "yrs": "2022"
    },
    {
     "title": "University First Rank",
     "sub": "7 semesters · CUSAT",
-    "when": "2017–2022"
+    "yrs": "2017–2022"
    }
-  ]
+  ],
+  "style": "plain"
  },
  {
   "id": "competitions",
-  "title": "Competition Honours",
+  "title": "COMPETITION HONOURS",
   "items": [
    {
     "lead": "Winner",
     "text": "Architecture Portfolio Competition Edition #3 by Buildner",
-    "date": "2023"
+    "yrs": "2023"
    },
    {
     "lead": "Honourable Mention",
     "text": "Architectural Graphix by Archmello",
-    "date": "2023"
+    "yrs": "2023"
    },
    {
     "lead": "Winner",
     "text": "The Undergrad Thesis Project by Archdais",
-    "date": "2023"
+    "yrs": "2023"
    },
    {
     "lead": "Top 50",
     "text": "Tiny House Competition by Volume Zero",
-    "date": "2023"
+    "yrs": "2023"
    },
    {
     "lead": "Special Mention",
     "text": "The Great Portfolio",
-    "date": "2022"
+    "yrs": "2022"
    },
    {
     "lead": "Honourable Mention",
     "text": "Architectural Thesis Awards by Mango Architecture",
-    "date": "2022"
+    "yrs": "2022"
    },
    {
     "lead": "Winner (2nd)",
     "text": "An Urban Escape by Archbook",
-    "date": "2020"
+    "yrs": "2020"
    },
    {
     "lead": "Shortlisted",
     "text": "NASA Design Competition",
-    "date": "2020"
+    "yrs": "2020"
    }
-  ]
+  ],
+  "style": "lead"
  },
  {
   "id": "languages",
-  "title": "Languages",
+  "title": "LANGUAGES",
   "items": [
    {
     "lead": "English",
-    "text": "Full Professional Proficiency"
+    "text": "(Full Professional Proficiency)"
    },
    {
     "lead": "Malayalam",
-    "text": "Native Proficiency"
+    "text": "(Native Proficiency)"
    },
    {
     "lead": "Tamil",
-    "text": "Professional Working Proficiency"
+    "text": "(Professional Working Proficiency)"
    },
    {
     "lead": "Hindi",
-    "text": "Professional Working Proficiency"
+    "text": "(Professional Working Proficiency)"
    }
-  ]
+  ],
+  "style": "lead"
  },
  {
   "id": "software",
-  "title": "Software Proficiency",
+  "title": "SOFTWARE PROFICIENCY",
   "items": [
    {
     "lead": "Advanced",
@@ -254,21 +273,22 @@
     "lead": "Beginner",
     "text": "3DS Max, MAYA, Blender, Corona, Keyshot"
    }
-  ]
+  ],
+  "style": "block"
  },
  {
   "id": "hobbies",
-  "title": "Hobbies",
+  "title": "HOBBIES",
   "items": [
    {
     "title": "Banknotes and Coin Collection",
     "link": "/hobbies",
-    "when": "2006 – Present"
+    "yrs": "2006 – Present"
    },
    {
     "title": "Travel Photography",
     "link": "https://www.instagram.com/ap_17_11/",
-    "when": "2007 – Present"
+    "yrs": "2007 – Present"
    }
   ]
  }
