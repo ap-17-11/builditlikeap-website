@@ -49,9 +49,13 @@ a { color: inherit; }
   position: fixed; top: 0; left: 0; right: 0; z-index: 20;
   display: flex; align-items: center; justify-content: center;
   padding: 12px 22px;
-  background: var(--nav-bg);
-  -webkit-backdrop-filter: blur(26px); backdrop-filter: blur(26px);
-  border-bottom: 1px solid var(--nav-edge);
+  background: none; border: 0; box-shadow: none;
+}
+/* no bar: a soft blur that fades out downward, so the page simply passes under the links */
+.nav::before {
+  content: ''; position: absolute; left: 0; right: 0; top: 0; bottom: -18px; z-index: -1; pointer-events: none;
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  -webkit-mask-image: linear-gradient(to bottom, #000 45%, transparent); mask-image: linear-gradient(to bottom, #000 45%, transparent);
 }
 .nav__name, .nav__search { display: none; }
 .nav__links { display: flex; align-items: center; gap: 9px; }
