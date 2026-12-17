@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Globe from 'globe.gl';
-import { MeshPhongMaterial } from 'three';
+import { MeshPhongMaterial, Mesh, SphereGeometry } from 'three';
 import { feature } from 'topojson-client';
 import { geoArea, geoCentroid, geoContains } from 'd3-geo';
 import world from 'world-atlas/countries-110m.json';
@@ -42,14 +42,19 @@ export default function GlobeView({ pins, unplaced }: Props) {
       return { kind: 'country', text: short[name] ?? name, lat, lng, mine: home.has(f), area: geoArea(f), f };
     }).filter((d) => d.text && !Number.isNaN(d.lat));
     const counts = pins.map((p) => ({ kind: 'count', text: String(p.projects.length), lat: p.lat, lng: p.lng, pin: p }));
-    const labelsFor = (zoomed: boolean) => [...names.filter((d) => d.mine || (zoomed && d.area > 0.004)), ...counts];
+    const htmlFor = (zoomed: boolean) => [...names.filter((d) => d.mine || (zoomed && d.area > 0.004)), ...counts];
 
+    // latitude and longitude as fine dotted linework every 15 degrees; the equator and the prime meridian are a touch stronger
+    const grid: { pts: number[][]; major: boolean; len: number }[] = [];
+    for (let lng = -180; lng < 180; lng += 15) grid.push({ pts: Array.from({ length: 73 }, (_, i) => [-90 + i * 2.5, lng]), major: lng === 0, len: 180 });
+    for (let lat = -75; lat <= 75; lat += 15) grid.push({ pts: Array.from({ length: 145 }, (_, i) => [lat, -180 + i * 2.5]), major: lat === 0, len: 360 * Math.cos((lat * Math.PI) / 180) });
+    const spheres = new Map<Pin, any>();
     const mat = new MeshPhongMaterial({ color: '#17120f', emissive: '#0d0a08', shininess: 6 });
     let hovered: Pin | null = null;
     const g = (Globe as any)({ animateIn: true })(host)
       .backgroundColor('rgba(0,0,0,0)')
       .globeMaterial(mat)
-      .showAtmosphere(true).atmosphereColor('#ff5c00').atmosphereAltitude(0.22)
+      .showAtmosphere(true).atmosphereColor('#ff5c00').atmosphereAltitude(0.14)
       .polygonsData(features)
       .polygonCapColor((f: any) => (home.has(f) ? '#3a2a1e' : '#2b211a'))
       .polygonSideColor(() => 'rgba(0,0,0,0)')
@@ -61,25 +66,36 @@ export default function GlobeView({ pins, unplaced }: Props) {
       .ringColor(() => (t: number) => `rgba(255,92,0,${(1 - t) * 0.7})`)
       .ringAltitude(0.0045).ringMaxRadius((p: Pin) => 2 + Math.min(p.projects.length, 4) * 0.5)
       .ringPropagationSpeed(1.1).ringRepeatPeriod(2400)
-      // the dots and their numbers are objects on the globe, so they turn with it
-      .pointsData(pins)
-      .pointLat('lat').pointLng('lng')
-      .pointAltitude(0.009)
-      .pointRadius((p: Pin) => 1.15 + Math.min(p.projects.length, 4) * 0.3)
-      .pointResolution(28)
-      .pointsMerge(false)
-      .pointsTransitionDuration(0)
-      .pointColor((p: Pin) => (p === hovered ? '#ffffff' : '#ff5c00'))
-      .labelsData(labelsFor(false))
-      .labelLat('lat').labelLng('lng').labelText('text')
-      .labelIncludeDot(false).labelDotRadius(0).labelResolution(3)
-      .labelSize((d: any) => (d.kind === 'count' ? 2.1 : d.mine ? 1.45 : 1.05))
-      .labelAltitude((d: any) => (d.kind === 'count' ? 0.0125 : 0.0045))
-      .labelColor((d: any) => (d.kind === 'count' ? '#16110d' : d.mine ? 'rgba(255,214,184,0.9)' : 'rgba(215,185,165,0.5)'))
-      .labelsTransitionDuration(0);
+      .pathsData(grid)
+      .pathPoints('pts').pathPointLat((q: number[]) => q[0]).pathPointLng((q: number[]) => q[1]).pathPointAlt(0.0036)
+      .pathStroke(null)
+      .pathColor((d: any) => (d.major ? 'rgba(255,200,165,0.55)' : 'rgba(255,200,165,0.32)'))
+      .pathDashLength((d: any) => 0.5 / d.len).pathDashGap((d: any) => 2.5 / d.len)
+      .pathDashAnimateTime(0).pathTransitionDuration(0)
+      // each place is a real sphere sitting on the surface
+      .objectsData(pins)
+      .objectLat('lat').objectLng('lng').objectAltitude(0.012)
+      .objectFacesSurface(false).objectLabel(() => '')
+      .objectThreeObject((p: Pin) => {
+        const r = 1.7 + Math.min(p.projects.length, 4) * 0.45;
+        const m = new Mesh(new SphereGeometry(r, 32, 24), new MeshPhongMaterial({ color: '#ff5c00', emissive: '#7a2800', shininess: 60 }));
+        (m as any).__pin = p;
+        spheres.set(p, m);
+        return m;
+      })
+      // numbers and country names are screen-sized text in the site font, so they never scale
+      .htmlElementsData(htmlFor(false))
+      .htmlLat('lat').htmlLng('lng').htmlAltitude((d: any) => (d.kind === 'count' ? 0.03 : 0.004))
+      .htmlElement((d: any) => {
+        const el = document.createElement('div');
+        el.className = d.kind === 'count' ? 'gl-n' : d.mine ? 'gl-c gl-c--mine' : 'gl-c';
+        el.textContent = d.text;
+        return el;
+      })
+      .htmlTransitionDuration(0);
     globe.current = g;
 
-    const refresh = () => g.pointsData(g.pointsData());
+    const refresh = () => spheres.forEach((m, p) => { m.material.color.set(p === hovered ? '#ffffff' : '#ff5c00'); m.material.emissive.set(p === hovered ? '#555555' : '#7a2800'); });
     const over = (pin: Pin | null) => {
       if (pin === hovered) return;
       hovered = pin; refresh();
@@ -93,12 +109,12 @@ export default function GlobeView({ pins, unplaced }: Props) {
       handlers.current.showAt(pin, wrap.current!.clientWidth / 2, wrap.current!.clientHeight / 2, true);
       window.setTimeout(() => { const c = g.getScreenCoords(pin.lat, pin.lng, 0.01); handlers.current.showAt(pin, c.x, c.y, true); }, 950);
     };
-    g.onPointHover((d: any) => over(pinOf(d))).onLabelHover((d: any) => over(pinOf(d)))
-      .onPointClick(pick).onLabelClick(pick);
+    g.onObjectHover((o: any) => over(pinOf(o)))
+      .onObjectClick((o: any) => pick(o));
 
     // country names for the rest of the world come in once you are close enough
     let zoomed = false;
-    g.onZoom(({ altitude }: { altitude: number }) => { const z = altitude < 1.3; if (z !== zoomed) { zoomed = z; g.labelsData(labelsFor(z)); } });
+    g.onZoom(({ altitude }: { altitude: number }) => { const z = altitude < 1.3; if (z !== zoomed) { zoomed = z; g.htmlElementsData(htmlFor(z)); } });
 
     const c = g.controls();
     c.enablePan = false; c.zoomSpeed = 0.7; c.rotateSpeed = 0.6; c.minDistance = 135; c.maxDistance = 520;
@@ -123,7 +139,9 @@ export default function GlobeView({ pins, unplaced }: Props) {
   if (open && !open.dock && !narrow) {
     const w = 308, h = Math.min(380, wh - 16);
     const left = open.x + 26 + w < ww ? open.x + 26 : open.x - 26 - w;
-    style = { left: Math.max(8, left), top: Math.min(Math.max(8, open.y - 40), wh - h - 8), width: w, maxHeight: h };
+    const top = Math.min(Math.max(8, open.y - 40), wh - h - 8);
+    // the card grows out of the pin it belongs to
+    style = { left: Math.max(8, left), top, width: w, maxHeight: h, transformOrigin: `${left === open.x + 26 ? '0' : '100%'} ${Math.round(open.y - top)}px` };
   }
 
   return (
@@ -137,6 +155,7 @@ export default function GlobeView({ pins, unplaced }: Props) {
       )}
       {open && (
         <div
+          key={open.name}
           className={`gcard${open.dock || narrow ? ' gcard--dock' : ''}${open.dock && !narrow ? ' gcard--left' : ''}`}
           style={style}
           onMouseEnter={cancel}
