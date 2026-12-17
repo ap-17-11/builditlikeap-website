@@ -95,7 +95,6 @@ export default function GlobeView({ pins, unplaced, base }: Props) {
     const htmlFor = () => {
       const out: any[] = [];
       markers.forEach((m, i) => out.push({ kind: 'badge', m, i, lat: m.lat, lng: m.lng, alt: BASE_ALT + stemLen(m.n) / 100 }));
-      if (zoomed) names.filter((d) => d.mine || d.area > 0.004).forEach((d) => out.push({ ...d, alt: 0.003 }));
       return out;
     };
 
