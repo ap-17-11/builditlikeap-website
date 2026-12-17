@@ -251,7 +251,7 @@ export default function GlobeView({ pins, unplaced }: Props) {
     });
 
     const c = g.controls();
-    c.enablePan = false; c.zoomSpeed = 0.7; c.rotateSpeed = 0.55; c.minDistance = 128; c.maxDistance = 380;
+    c.enablePan = false; c.zoomSpeed = 0.7; c.rotateSpeed = 0.55; c.minDistance = 128; c.maxDistance = 560;
     c.enableDamping = true; c.dampingFactor = 0.08;
     c.autoRotate = !reduce; c.autoRotateSpeed = 0.35; host.dataset.rot = reduce ? '0' : '1';
     g.pointOfView({ lat: 22, lng: 98, altitude: 1.7 });
@@ -262,8 +262,8 @@ export default function GlobeView({ pins, unplaced }: Props) {
       g.width(r.width).height(r.height);
       if (touched.current) return;
       const s = Math.min(r.width, r.height);
-      const theta = Math.atan(0.88 * (s / r.height) * Math.tan((25 * Math.PI) / 180));
-      const alt = Math.min(2.6, 1 / Math.sin(theta) - 1);
+      const theta = Math.atan((r.width < r.height ? 0.97 : 0.88) * (s / r.height) * Math.tan((25 * Math.PI) / 180));
+      const alt = Math.min(4.4, 1 / Math.sin(theta) - 1);
       const pov = g.pointOfView();
       g.pointOfView({ lat: pov.lat, lng: pov.lng, altitude: alt });
     };
@@ -345,10 +345,10 @@ export default function GlobeView({ pins, unplaced }: Props) {
   const narrow = ww < 640;
   let style: React.CSSProperties = {};
   if (open && open.mode === 'pin' && !narrow) {
-    const w = 316, h = Math.min(400, wh - 24);
+    const w = 316, h = Math.min(400, wh - 96);
     const right = open.x + 142 + w < ww - 8;
     const left = right ? open.x + 30 + 112 : open.x - 30 - w;
-    const top = Math.min(Math.max(12, open.y - 44), wh - h - 12);
+    const top = Math.min(Math.max(76, open.y - 44), wh - h - 16);
     style = { left: Math.max(12, left), top, width: w, maxHeight: h, transformOrigin: `${right ? '0' : '100%'} ${Math.round(open.y - top)}px` };
   }
   const countries = index.length;

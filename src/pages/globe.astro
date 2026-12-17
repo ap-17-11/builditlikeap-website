@@ -1,7 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
 import GlobeView from '../components/GlobeView';
-import ScrollHint from '../components/ScrollHint';
 import { getProjects } from '../lib/projects';
 import { url } from '../lib/url';
 import { img } from '../lib/images';
@@ -39,25 +38,27 @@ const pins = [...grouped.values()].sort((a, b) => b.projects.length - a.projects
     </div>
     <GlobeView client:only="react" pins={pins} unplaced={unplaced} base={url('/')} />
   </section>
-  <ScrollHint target="Contact" href={url('/contact')} />
 </Base>
 <style is:global>
-  .globe-page { width: 100%; display: flex; flex-direction: column; gap: 20px; padding: 56px 14px 24px; }
+  /* the globe is the page: full screen, with the title laid over it */
+  html:has(.globe) { overflow: hidden; }
+  .page:has(.globe) .nav { z-index: 60; }
+  .page:has(.globe) { padding: 0; }
+  .globe-page { position: relative; z-index: 25; width: 100%; pointer-events: none; padding: 84px 20px 0; }
   .globe-page__head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+  .globe-page__head > * { pointer-events: auto; }
   .globe-page h1 { font-size: 46px; font-weight: 700; letter-spacing: -0.03em; line-height: 1em; }
   .globe-page p { max-width: 520px; margin-top: 10px; font-size: 16px; line-height: 1.5em; color: var(--muted); }
-  .globe-page astro-island { display: block; width: 100%; }
-
-  /* the stage */
-  .globe { position: relative; width: 100%; height: clamp(520px, calc(100vh - 262px), 900px); border-radius: 22px; overflow: hidden; border: 1px solid var(--line);
-    background: radial-gradient(52% 62% at 50% 50%, rgba(255, 92, 0, 0.10) 0%, rgba(255, 92, 0, 0.03) 45%, transparent 72%), radial-gradient(120% 120% at 50% 40%, #17110d 0%, var(--bg) 75%); }
+  .globe-page astro-island { display: contents; }
+  .globe { position: fixed; z-index: -1; inset: 0;
+    background: radial-gradient(46% 56% at 50% 52%, rgba(255, 92, 0, 0.11) 0%, rgba(255, 92, 0, 0.035) 45%, transparent 72%), radial-gradient(120% 120% at 50% 45%, #17110d 0%, var(--bg) 78%); }
   .globe__canvas { position: absolute; inset: 0; cursor: grab; }
   .globe__canvas:active { cursor: grabbing; }
 
   /* index of countries (desktop) */
-  .gindex { position: absolute; z-index: 30; left: 28px; top: 28px; width: 210px; display: none; }
+  .gindex { position: absolute; z-index: 30; left: 48px; top: 268px; width: 210px; display: none; }
   @media (min-width: 900px) { .gindex { display: block; } .globe__chip { display: none !important; } }
-  .gindex::before { content: ''; position: absolute; z-index: -1; inset: -28px -90px -28px -28px; background: linear-gradient(90deg, rgba(15, 11, 9, 0.94) 62%, rgba(15, 11, 9, 0)); pointer-events: none; }
+  .gindex::before { content: ''; position: absolute; z-index: -1; inset: -20px -90px -28px -48px; background: linear-gradient(90deg, rgba(15, 11, 9, 0.94) 62%, rgba(15, 11, 9, 0)); pointer-events: none; }
   .gindex__title { display: block; padding-bottom: 12px; font-size: 10.5px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
   .gindex ul { list-style: none; margin: 0; padding: 0; }
   .gindex li + li { border-top: 1px solid var(--line); }
@@ -73,14 +74,14 @@ const pins = [...grouped.values()].sort((a, b) => b.projects.length - a.projects
   .gindex__rest { color: var(--muted) !important; }
   @media (hover: hover) and (pointer: fine) { .gindex button:hover { color: var(--accent); } .gindex button:hover i { transform: scale(1); } .gindex button:hover span { transform: none; } .gindex button:hover b { color: var(--accent); } }
 
-  .globe__hint { z-index: 30; position: absolute; left: 50%; bottom: 20px; transform: translateX(-50%); font-size: 11px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); white-space: nowrap; pointer-events: none; transition: opacity 0.4s cubic-bezier(0.23, 1, 0.32, 1); }
+  .globe__hint { z-index: 30; position: absolute; left: 50%; bottom: 28px; transform: translateX(-50%); font-size: 11px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); white-space: nowrap; pointer-events: none; transition: opacity 0.4s cubic-bezier(0.23, 1, 0.32, 1); }
   .globe__hint.is-gone { opacity: 0; }
-  .globe__stats { z-index: 30; position: absolute; right: 28px; bottom: 22px; display: flex; gap: 18px; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); pointer-events: none; }
+  .globe__stats { z-index: 30; position: absolute; right: 48px; bottom: 28px; display: flex; gap: 18px; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); pointer-events: none; }
   .globe__stats b { margin-right: 5px; font-size: 13px; font-weight: 600; letter-spacing: 0; color: var(--text); font-variant-numeric: tabular-nums; }
-  .globe__chip { z-index: 30; position: absolute; left: 14px; bottom: 14px; font: 600 11px/1 var(--font); letter-spacing: 0.08em; text-transform: uppercase; color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: 100px; padding: 10px 14px; cursor: pointer; transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.16s cubic-bezier(0.23, 1, 0.32, 1); }
+  .globe__chip { z-index: 30; position: absolute; left: 20px; bottom: 24px; font: 600 11px/1 var(--font); letter-spacing: 0.08em; text-transform: uppercase; color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: 100px; padding: 10px 14px; cursor: pointer; transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.16s cubic-bezier(0.23, 1, 0.32, 1); }
   .globe__chip:active { transform: scale(0.97); }
   @media (hover: hover) and (pointer: fine) { .globe__chip:hover { background: var(--accent); border-color: var(--accent); color: var(--on-accent); } }
-  @media (max-width: 899px) { .globe__hint { display: none; } .globe__stats { right: 14px; bottom: 20px; gap: 12px; } }
+  @media (max-width: 899px) { .globe__hint { display: none; } .globe__stats { right: 20px; bottom: 32px; gap: 12px; } }
   @media (max-width: 520px) { .globe__stats span:nth-child(n+2) { display: none; } .globe__stats { font-size: 10px; } }
 
   /* badges on the tips of the stems */
@@ -107,8 +108,8 @@ const pins = [...grouped.values()].sort((a, b) => b.projects.length - a.projects
   /* the quick view */
   .gcard { position: absolute; z-index: 40; display: flex; flex-direction: column; background: rgba(23, 17, 13, 0.9); backdrop-filter: blur(16px) saturate(1.2); -webkit-backdrop-filter: blur(16px) saturate(1.2); border: 1px solid var(--line-strong); border-radius: 16px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55); transform-origin: 0 50%; animation: gcard-in 0.18s cubic-bezier(0.23, 1, 0.32, 1) both; overflow: hidden; }
   @keyframes gcard-in { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: none; } }
-  .gcard--dock { left: 10px; right: 10px; bottom: 10px; max-height: 58%; transform-origin: 50% 100%; }
-  .gcard--side { right: 28px; top: 28px; width: 320px; max-height: calc(100% - 56px); transform-origin: 100% 0; }
+  .gcard--dock { left: 12px; right: 12px; bottom: 12px; max-height: 58%; transform-origin: 50% 100%; }
+  .gcard--side { right: 48px; top: 84px; width: 320px; max-height: calc(100% - 130px); transform-origin: 100% 0; }
   .gcard__head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; padding: 16px 18px 12px; border-bottom: 1px solid var(--line); }
   .gcard__head strong { display: block; font-size: 16px; font-weight: 700; letter-spacing: -0.01em; color: var(--text); }
   .gcard__head span { display: block; margin-top: 4px; font-size: 10.5px; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
@@ -133,5 +134,5 @@ const pins = [...grouped.values()].sort((a, b) => b.projects.length - a.projects
     .gcard__head button:hover { color: var(--text); }
   }
   @media (prefers-reduced-motion: reduce) { .gcard, .gcard li { animation: none; } .gindex button span, .gindex button i { transition: none; } }
-  @media (min-width: 1200px) { .globe-page h1 { font-size: 60px; } .globe-page { padding-left: 24px; padding-right: 24px; } }
+  @media (min-width: 900px) { .globe-page { padding: 92px 48px 0; } .globe-page h1 { font-size: 60px; } }
 </style>
