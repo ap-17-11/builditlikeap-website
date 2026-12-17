@@ -4,7 +4,7 @@ order: 200
 type: "Professional"
 category: "Architecture"
 year: "2023"
-location: "Worldwide"
+location: "Arizona, USA"
 cover: "/uploads/xQPCCDMCZgQdn5fjwgTby7oXTA.gif"
 gallery:
   - "/uploads/dFIYl3e6BZhb0xiPCRrNU1wXMi0.jpg"

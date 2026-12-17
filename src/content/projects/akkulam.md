@@ -3,6 +3,7 @@ title: "Akkulam"
 order: 280
 type: "Personal"
 category: "Architecture"
+location: "Kerala, India"
 year: "2021"
 subtitle: "Akkulam Urban Design"
 cover: "/uploads/bIw4608kuY4xLytXHVz2LrIKE.jpg"

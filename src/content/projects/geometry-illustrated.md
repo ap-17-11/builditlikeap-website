@@ -6,7 +6,7 @@ category: "Computational Design"
 year: "2024"
 credits: "S"
 role: "Illustration, layout"
-location: "Remote"
+location: "Hanoi, Vietnam"
 cover: "/uploads/ndCKsEtWUdYsEXjrCfK4UDfwZsw.gif"
 gallery:
   - "/uploads/qzOCvOL9dKm3DRwYmgZu0CkfzA.jpg"

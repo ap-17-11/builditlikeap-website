@@ -3,6 +3,7 @@ title: "UV Reactive Material"
 order: 40
 type: "Academic"
 category: "Research"
+location: "Boston, MA, USA"
 year: "2026"
 instructor: "Daniel Tish"
 team: "Anantha Padmanabhan Vijayakumar Sangeetha, Ryan Call, Anki Zhu, Fatima Tajammal"

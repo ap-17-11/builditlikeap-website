@@ -5,7 +5,7 @@ type: "Academic"
 category: "Computational Design"
 year: "2024"
 role: "Algorithm design, visualisation"
-location: "Remote"
+location: "Kobe, Japan"
 cover: "/uploads/PI1ksAonh11Ul53KXS49JaNae8.gif"
 gallery:
   - "/uploads/wcnnbesOz47v8FvkGIGKS4mLP0.jpg"

@@ -3,6 +3,7 @@ title: "Music Academy"
 order: 310
 type: "Professional"
 category: "Architecture"
+location: "Mumbai, India"
 year: "2020"
 cover: "/uploads/B9R5UwNoLjIJUzjoLatBHTrUIkA.jpg"
 ---

@@ -3,6 +3,7 @@ title: "2D Masking Generative AI"
 order: 100
 type: "Personal"
 category: "Computational Design"
+location: "Kobe, Hyogo, Japan"
 year: "2025"
 cover: "/uploads/4nV41VO6hNBjP559tR3AYkubMDQ.gif"
 gallery:
