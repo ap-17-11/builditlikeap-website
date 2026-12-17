@@ -184,7 +184,7 @@ export default function GlobeView({ pins, unplaced, base }: Props) {
               [[x1, y1], [x2, y2]].forEach(([x, y]) => {
                 const lng = (x / W) * 360 - 180, lat = 90 - (y / H) * 180, u = unit(lat, lng);
                 U.push(u.x, u.y, u.z); R.push(radius);
-                col.copy(field.at(field.homePx, lat, lng) ? mlo : lo).lerp(field.at(field.homePx, lat, lng) ? mhi : hi, k);
+                col.copy(lo).lerp(hi, k);
                 C.push(col.r, col.g, col.b);
               });
             }
@@ -211,10 +211,7 @@ export default function GlobeView({ pins, unplaced, base }: Props) {
       .backgroundColor('rgba(0,0,0,0)')
       .globeMaterial(new MeshPhongMaterial({ color: '#16110e', emissive: '#0c0908', shininess: 3, specular: '#1a120c' }))
       .showAtmosphere(true).atmosphereColor('#d9722f').atmosphereAltitude(0.12)
-      // the countries I have worked in, outlined
-      .polygonsData([...home])
-      .polygonCapColor(() => 'rgba(255,92,0,0.045)').polygonSideColor(() => 'rgba(0,0,0,0)')
-      .polygonStrokeColor(() => 'rgba(255,130,40,0.5)').polygonAltitude(0.0015)
+      // graticule hairlines
       .pathsData(grid)
       .pathPoints('pts').pathPointLat((q: number[]) => q[0]).pathPointLng((q: number[]) => q[1]).pathPointAlt(0.0012)
       .pathStroke(null).pathColor((d: any) => (d.major ? 'rgba(255,214,184,0.13)' : 'rgba(255,214,184,0.05)'))
