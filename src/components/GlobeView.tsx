@@ -254,8 +254,7 @@ export default function GlobeView({ pins, unplaced, base }: Props) {
           b.type = 'button'; b.className = 'gb'; b.style.setProperty('--i', String(d.i));
           b.setAttribute('aria-label', `${m.name}, ${m.n} project${m.n > 1 ? 's' : ''}`);
           const n = document.createElement('span'); n.className = 'gb__n'; n.textContent = String(m.n);
-          const t = document.createElement('span'); t.className = 'gb__t'; t.textContent = m.label;
-          b.append(n, t); el.appendChild(b); els.set(m.key, b);
+          b.append(n); el.appendChild(b); els.set(m.key, b);
           b.addEventListener('mouseenter', () => over(m.key));
           b.addEventListener('mouseleave', () => over(null));
           b.addEventListener('focus', () => over(m.key));
