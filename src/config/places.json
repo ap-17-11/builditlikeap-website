@@ -1,0 +1,21 @@
+{
+  "Cambridge, MA, USA": { "place": "Cambridge, MA", "lat": 42.373, "lng": -71.11 },
+  "Kerala, India": { "place": "Kerala, India", "lat": 9.6, "lng": 76.6 },
+  "Trivandrum, India": { "place": "Kerala, India", "lat": 9.6, "lng": 76.6 },
+  "Asahikawa, Japan": { "place": "Asahikawa, Japan", "lat": 43.77, "lng": 142.36 },
+  "Hyderabad, India": { "place": "Hyderabad, India", "lat": 17.385, "lng": 78.487 },
+  "Long Bien, Hanoi, Vietnam": { "place": "Hanoi, Vietnam", "lat": 21.028, "lng": 105.854 },
+  "Phuong Mai, Hanoi, Vietnam": { "place": "Hanoi, Vietnam", "lat": 21.028, "lng": 105.854 },
+  "Maharashtra, India": { "place": "Maharashtra, India", "lat": 19.75, "lng": 75.71 },
+  "Karnataka, India": { "place": "Karnataka, India", "lat": 14.52, "lng": 75.72 },
+  "Takaoka, Japan": { "place": "Takaoka, Japan", "lat": 36.754, "lng": 137.025 },
+  "Leon, Mexico": { "place": "León, Mexico", "lat": 21.122, "lng": -101.683 },
+  "Thu Thiem, Ho Chi Minh City, Vietnam": { "place": "Ho Chi Minh City, Vietnam", "lat": 10.78, "lng": 106.72 },
+  "New Orleans, Louisiana, USA": { "place": "New Orleans, LA", "lat": 29.951, "lng": -90.072 },
+  "Bangkok, Thailand": { "place": "Bangkok, Thailand", "lat": 13.756, "lng": 100.502 },
+  "New Delhi, India": { "place": "New Delhi, India", "lat": 28.614, "lng": 77.209 },
+  "Uttar Pradesh, India": { "place": "Uttar Pradesh, India", "lat": 26.85, "lng": 80.91 },
+  "Kolkata, India": { "place": "Kolkata, India", "lat": 22.572, "lng": 88.364 },
+  "Kobe, Hyogo, Japan": { "place": "Kobe, Japan", "lat": 34.69, "lng": 135.196 },
+  "Kamaishi, Japan": { "place": "Kamaishi, Japan", "lat": 39.276, "lng": 141.886 }
+}
