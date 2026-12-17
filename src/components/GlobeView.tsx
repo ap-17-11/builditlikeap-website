@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import Globe from 'globe.gl';
 import { BoxGeometry, BufferAttribute, BufferGeometry, CircleGeometry, Color, CylinderGeometry, Group, InstancedMesh, LineBasicMaterial, LineSegments, Mesh, MeshBasicMaterial, MeshPhongMaterial, Object3D, Quaternion, ShaderMaterial, SphereGeometry, Vector3 } from 'three';
 import { feature } from 'topojson-client';
+import { contours as d3contours } from 'd3-contour';
 import { geoArea, geoCentroid, geoContains, geoDistance, geoEquirectangular, geoPath } from 'd3-geo';
 import world from 'world-atlas/countries-110m.json';
 
@@ -18,7 +19,7 @@ const short: Record<string, string> = { 'United States of America': 'USA' };
 const placeName = (s: string) => s.split(',')[0];
 
 /** The works on a 3D globe. Countries show one sphere with a count; zoom in and it splits into places. */
-export default function GlobeView({ pins, unplaced }: Props) {
+export default function GlobeView({ pins, unplaced, base }: Props) {
   const wrap = useRef<HTMLDivElement>(null);
   const holder = useRef<HTMLDivElement>(null);
   const globe = useRef<any>(null);
@@ -32,6 +33,8 @@ export default function GlobeView({ pins, unplaced }: Props) {
   const [night, setNightState] = useState(false);
   const [offset, setOffsetState] = useState(0);
   const [clock, setClock] = useState('');
+  const [loc, setLoc] = useState<'off' | 'asking' | 'on' | 'denied'>('off');
+  const [youInfo, setYouInfo] = useState('');
   const [index, setIndex] = useState<{ key: string; name: string; n: number }[]>([]);
   const total = pins.reduce((n, p) => n + p.projects.length, 0);
 
@@ -97,6 +100,7 @@ export default function GlobeView({ pins, unplaced }: Props) {
     const htmlFor = () => {
       const out: any[] = [];
       markers.forEach((m, i) => out.push({ kind: 'badge', m, i, lat: m.lat, lng: m.lng, alt: BASE_ALT + stemLen(m.n) / 100 }));
+      if (you && sun.on) out.push({ kind: 'you', lat: you.lat, lng: you.lng, alt: 0.012 });
       if (zoomed) names.filter((d) => d.mine || d.area > 0.004).forEach((d) => out.push({ ...d, alt: 0.003 }));
       return out;
     };
@@ -152,31 +156,14 @@ export default function GlobeView({ pins, unplaced }: Props) {
       relief.frustumCulled = false; relief.visible = false;
       pts.forEach((p, i) => { d.position.copy(p.u).multiplyScalar(100.3); d.quaternion.copy(p.q); d.scale.set(1, 1, 1); d.updateMatrix(); relief.setMatrixAt(i, d.matrix); relief.setColorAt(i, base[i]); });
 
-      // lines: the land drawn as fine parallels, like a contour study
-      const lu: number[] = [], lmine: number[] = [];
-      const addV = (lat: number, lng: number) => { const u = unit(lat, lng); lu.push(u.x, u.y, u.z); lmine.push(at(homePx, lat, lng) ? 1 : 0); };
-      for (let lat = -84; lat <= 84; lat += 1.4) {
-        let prev: number | null = null;
-        for (let lng = -180; lng <= 179.8; lng += 0.6) {
-          const on = at(landPx, lat, lng);
-          if (on && prev !== null) { addV(lat, prev); addV(lat, lng); }
-          prev = on ? lng : null;
-        }
-      }
-      const nv = lmine.length;
-      const lpos = new Float32Array(nv * 3), lcol = new Float32Array(nv * 3), lbase = new Float32Array(nv * 3), lraw = new Float32Array(nv * 3);
-      for (let i = 0; i < nv; i++) {
-        lpos[i * 3] = lu[i * 3] * 100.3; lpos[i * 3 + 1] = lu[i * 3 + 1] * 100.3; lpos[i * 3 + 2] = lu[i * 3 + 2] * 100.3;
-        const c = lmine[i] ? MINE : REST; lraw[i * 3] = c.r; lraw[i * 3 + 1] = c.g; lraw[i * 3 + 2] = c.b;
-      }
-      lbase.set(lraw); lcol.set(lraw);
+      // contours: filled in from real elevation data once it has loaded
+      const L = { nv: 0, lug: new Float32Array(0), lraw: new Float32Array(0), lbase: new Float32Array(0), lcol: new Float32Array(0), cwL: new Float32Array(0), curL: new Float32Array(0) };
       const lgeo = new BufferGeometry();
-      lgeo.setAttribute('position', new BufferAttribute(lpos, 3)); lgeo.setAttribute('color', new BufferAttribute(lcol, 3));
-      const lines = new LineSegments(lgeo, new LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.9 }));
+      const lines = new LineSegments(lgeo, new LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.95 }));
       lines.frustumCulled = false; lines.visible = false;
-      const lug = new Float32Array(lu);
+      const elevP = new Float32Array(n); // 0..1, real elevation at each point (0 until the data has loaded)
 
-      return { dots, relief, lines, pts, raw, base, cur, cw, d, n, nv, lug, lraw, lbase, lcol, lgeo, cwL: new Float32Array(nv), curL: new Float32Array(nv) };
+      return { dots, relief, lines, pts, raw, base, cur, cw, d, n, L, lgeo, elevP, homePx, at };
     })();
 
     // ---- the sun: where it is overhead right now, so the globe can show day and night ----
@@ -198,6 +185,74 @@ export default function GlobeView({ pins, unplaced }: Props) {
     });
     const nightMesh = new Mesh(new SphereGeometry(100.25, 96, 64), nightMat);
     const sun = { on: false, offsetMin: 0, v: sunAt(Date.now()), next: 0 };
+    let cmode: Mode = 'dots', dirty = false, idle = true, reliefT0 = 0, topoReady = false;
+
+    // ---- real elevation: NASA topography, loaded the first time a land style needs it ----
+    // contour levels are on the image's own 0-255 scale (0 is sea level)
+    const LEVELS = [1.5, 12, 30, 52, 80, 112, 150, 190, 225];
+    const ELEV_MAX = 248;
+    let topo: Promise<void> | null = null;
+    const loadTopo = () => (topo ??= new Promise<void>((resolve) => {
+      const im = new Image();
+      im.onerror = () => resolve();
+      im.onload = () => {
+        const sample = (w: number, h: number) => {
+          const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+          const cx = cv.getContext('2d', { willReadFrequently: true })!; cx.imageSmoothingQuality = 'high'; cx.drawImage(im, 0, 0, w, h);
+          return cx.getImageData(0, 0, w, h).data;
+        };
+        // the towers read the full-size image
+        const W0 = im.naturalWidth, H0 = im.naturalHeight, px0 = sample(W0, H0);
+        const val = (lat: number, lng: number) => px0[(Math.min(H0 - 1, Math.floor(((90 - lat) / 180) * H0)) * W0 + Math.min(W0 - 1, Math.floor(((lng + 180) / 360) * W0))) * 4];
+        field.pts.forEach((p, i) => { field.elevP[i] = val(p.lat, p.lng) / ELEV_MAX; });
+        // the contour lines read a smoother, smaller copy
+        const W = 720, H = 360, px1 = sample(W, H), vals = new Float32Array(W * H);
+        for (let i = 0; i < vals.length; i++) vals[i] = px1[i * 4];
+        const feats = d3contours().size([W, H]).thresholds(LEVELS)(Array.from(vals));
+        const U: number[] = [], R: number[] = [], C: number[] = [];
+        const lo = new Color('#7a6e64'), hi = new Color('#ffe4cf'), mlo = new Color('#e8641a'), mhi = new Color('#ffc79c'), col = new Color();
+        const edge = (x1: number, y1: number, x2: number, y2: number) => (x1 <= 0.6 && x2 <= 0.6) || (x1 >= W - 0.6 && x2 >= W - 0.6) || (y1 <= 0.6 && y2 <= 0.6) || (y1 >= H - 0.6 && y2 >= H - 0.6);
+        feats.forEach((f: any, li: number) => {
+          const k = li / (LEVELS.length - 1), radius = 100.3 + 0.3 + li * 0.42; // each level sits a little higher, like a stepped model
+          f.coordinates.forEach((poly: number[][][]) => poly.forEach((ring) => {
+            for (let j = 0; j < ring.length - 1; j++) {
+              const [x1, y1] = ring[j], [x2, y2] = ring[j + 1];
+              if (edge(x1, y1, x2, y2)) continue;
+              [[x1, y1], [x2, y2]].forEach(([x, y]) => {
+                const lng = (x / W) * 360 - 180, lat = 90 - (y / H) * 180, u = unit(lat, lng);
+                U.push(u.x, u.y, u.z); R.push(radius);
+                col.copy(field.at(field.homePx, lat, lng) ? mlo : lo).lerp(field.at(field.homePx, lat, lng) ? mhi : hi, k);
+                C.push(col.r, col.g, col.b);
+              });
+            }
+          }));
+        });
+        const nv = R.length, L = field.L;
+        L.nv = nv; L.lug = new Float32Array(U); L.lraw = new Float32Array(C); L.lbase = new Float32Array(C); L.lcol = new Float32Array(C);
+        L.cwL = new Float32Array(nv); L.curL = new Float32Array(nv);
+        const pos = new Float32Array(nv * 3);
+        for (let i = 0; i < nv; i++) { pos[i * 3] = U[i * 3] * R[i]; pos[i * 3 + 1] = U[i * 3 + 1] * R[i]; pos[i * 3 + 2] = U[i * 3 + 2] * R[i]; }
+        field.lgeo.setAttribute('position', new BufferAttribute(pos, 3)); field.lgeo.setAttribute('color', new BufferAttribute(L.lcol, 3));
+        topoReady = true; dirty = true; idle = false; sun.next = 0;
+        if (cmode === 'relief') reliefT0 = performance.now() / 1000;
+        resolve();
+      };
+      im.src = `${base}data/earth-topology.png`;
+    }));
+
+    // ---- you: with day / night on, the globe finds where this device is, and shows the sun from there ----
+    let you: { lat: number; lng: number } | null = null, asked = false;
+    const locate = () => {
+      if (asked) return; asked = true;
+      if (!('geolocation' in navigator)) { setLoc('denied'); return; }
+      setLoc('asking');
+      navigator.geolocation.getCurrentPosition((pos) => {
+        you = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+        setLoc('on'); sun.next = 0; stop();
+        g.htmlElementsData(htmlFor());
+        g.pointOfView({ lat: you.lat, lng: you.lng, altitude: Math.min(fitAlt(), 1.8) }, 1600);
+      }, () => setLoc('denied'), { timeout: 10000, maximumAge: 600000 });
+    };
 
     type Ripple = { u: Vector3; t0: number; speed: number; sigma: number; amp: number; life: number };
     let ripples: Ripple[] = [];
@@ -258,6 +313,8 @@ export default function GlobeView({ pins, unplaced }: Props) {
           b.addEventListener('focus', () => over(m.key));
           b.addEventListener('blur', () => over(null));
           b.addEventListener('click', (e) => { e.stopPropagation(); pick(m); });
+        } else if (d.kind === 'you') {
+          const t = document.createElement('span'); t.className = 'gyou'; t.innerHTML = '<i></i><em>You</em>'; el.appendChild(t);
         } else {
           const t = document.createElement('span');
           t.className = `gl--name${d.mine ? ' gl--mine' : ''}`; t.textContent = d.text; el.appendChild(t);
@@ -269,7 +326,6 @@ export default function GlobeView({ pins, unplaced }: Props) {
     globe.current = g;
     g.scene().add(field.dots, field.relief, field.lines, nightMesh);
 
-    let cmode: Mode = 'dots', dirty = false, idle = true;
     const find = (k: string | null) => markers.find((m) => m.key === k) ?? null;
     const setArcs = (m: Marker | null) => {
       g.arcsData(m ? markers.filter((o) => o.key !== m.key).map((o) => ({ startLat: m.lat, startLng: m.lng, endLat: o.lat, endLng: o.lng })) : []);
@@ -304,10 +360,12 @@ export default function GlobeView({ pins, unplaced }: Props) {
       setMode: (m) => {
         if (m === cmode) return;
         cmode = m; dirty = true; idle = false;
+        if (m !== 'dots') loadTopo();
+        if (m === 'relief') reliefT0 = performance.now() / 1000;
         field.dots.visible = m === 'dots'; field.relief.visible = m === 'relief'; field.lines.visible = m === 'lines';
         const pov = g.pointOfView(); ripple(unit(pov.lat, pov.lng), 1, 1.5, 1.5, 0.12);
       },
-      setNight: (on) => { sun.on = on; sun.next = 0; nightMat.uniforms.uOn.value = on ? 1 : 0; dirty = true; },
+      setNight: (on) => { sun.on = on; sun.next = 0; nightMat.uniforms.uOn.value = on ? 1 : 0; dirty = true; g.htmlElementsData(htmlFor()); if (on) locate(); },
       setOffset: (min) => { sun.offsetMin = min; sun.next = 0; },
       clock: () => { const d = new Date(Date.now() + sun.offsetMin * 60000); return d.toUTCString().slice(17, 22) + ' UTC'; },
     };
@@ -377,7 +435,8 @@ export default function GlobeView({ pins, unplaced }: Props) {
     ['pointermove', 'pointerdown', 'wheel', 'keydown', 'touchstart'].forEach((ev) => root.addEventListener(ev, act, { passive: true }));
     const settle = () => {
       touched.current = false; setHint(true);
-      g.pointOfView({ lat: 22, lng: 98, altitude: fitAlt() }, 1800);
+      const home = sun.on && you ? you : { lat: 22, lng: 98 };
+      g.pointOfView({ lat: home.lat, lng: home.lng, altitude: fitAlt() }, 1800);
       const cc = g.controls(); cc.autoRotate = !reduce; host.dataset.rot = reduce ? '0' : '1';
     };
     let raf = 0, lastClock = '';
@@ -395,11 +454,16 @@ export default function GlobeView({ pins, unplaced }: Props) {
         sun.next = performance.now() + 4000;
         sun.v.copy(sunAt(Date.now() + sun.offsetMin * 60000));
         nightMat.uniforms.uSun.value.copy(sun.v);
-        const { pts, raw, base, lraw, lbase, lug, nv } = field;
+        const { pts, raw, base } = field, { lraw, lbase, lug, nv } = field.L;
         for (let i = 0; i < pts.length; i++) base[i].copy(raw[i]).multiplyScalar(mulFor(pts[i].u, pts[i].u.x, pts[i].u.y, pts[i].u.z));
         for (let i = 0; i < nv; i++) { const m = mulFor(sun.v, lug[i * 3], lug[i * 3 + 1], lug[i * 3 + 2]); lbase[i * 3] = lraw[i * 3] * m; lbase[i * 3 + 1] = lraw[i * 3 + 1] * m; lbase[i * 3 + 2] = lraw[i * 3 + 2] * m; }
         dirty = true;
         const c = api.current.clock(); if (c !== lastClock) { lastClock = c; setClock(c); }
+        if (you) {
+          const dd = unit(you.lat, you.lng).dot(sun.v);
+          const when = new Date(Date.now() + sun.offsetMin * 60000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+          setYouInfo(`${when} · ${dd > 0.1 ? 'Daylight' : dd > -0.12 ? 'Twilight' : 'Night'}`);
+        }
       }
 
       let cu: Vector3 | null = null;
@@ -419,8 +483,8 @@ export default function GlobeView({ pins, unplaced }: Props) {
       const active = !!cu || ripples.length > 0;
 
       if (cmode === 'lines') {
-        if (active || dirty || !idle) {
-          const { nv, lug, lbase, lcol, lgeo, cwL, curL } = field;
+        if (topoReady && (active || dirty || !idle)) {
+          const { nv, lug, lbase, lcol, cwL, curL } = field.L, lgeo = field.lgeo;
           let busy = false;
           for (let i = 0; i < nv; i++) {
             const ux = lug[i * 3], uy = lug[i * 3 + 1], uz = lug[i * 3 + 2];
@@ -436,22 +500,29 @@ export default function GlobeView({ pins, unplaced }: Props) {
           idle = !busy; dirty = false;
         }
       } else if (cmode === 'relief') {
-        // always moving: a slow parametric wave, plus whatever you touch
-        const { pts, base, cur, cw, d, relief } = field;
-        for (let i = 0; i < pts.length; i++) {
-          const p = pts[i], u = p.u;
-          const [soft, hot] = active ? influence(u.x, u.y, u.z) : [0, 0];
-          cw[i] += (soft - cw[i]) * 0.3; cur[i] += (hot - cur[i]) * 0.5;
-          const s = cw[i] < 0.003 ? 0 : cw[i], h = cur[i] < 0.003 ? 0 : cur[i]; cw[i] = s; cur[i] = h;
-          const wave = 0.5 + 0.5 * Math.sin(p.lat * 0.32 + t * 0.9) * Math.cos(p.lng * 0.21 - t * 0.7);
-          const height = (reduce ? 1.6 : 1 + 2.6 * wave * wave) + s * 5 + h * 9 + (p.mine ? 1.2 : 0);
-          d.position.copy(u).multiplyScalar(100.3); d.quaternion.copy(p.q); d.scale.set(1, 1, height); d.updateMatrix();
-          relief.setMatrixAt(i, d.matrix);
-          tmp.copy(base[i]).lerp(SOFT, Math.min(1, s * 0.85 + (height - 1) * 0.04)).lerp(HOT, Math.min(1, h));
-          relief.setColorAt(i, tmp);
+        // tower height is the real elevation under each point; towers rise south to north when the style is chosen
+        const { pts, base, cur, cw, d, relief, elevP } = field;
+        const rising = topoReady && t - reliefT0 < 1.6;
+        if (active || dirty || !idle || rising) {
+          let busy = false;
+          for (let i = 0; i < pts.length; i++) {
+            const p = pts[i], u = p.u;
+            const [soft, hot] = active ? influence(u.x, u.y, u.z) : [0, 0];
+            cw[i] += (soft - cw[i]) * 0.3; cur[i] += (hot - cur[i]) * 0.5;
+            const s = cw[i] < 0.003 ? 0 : cw[i], h = cur[i] < 0.003 ? 0 : cur[i]; cw[i] = s; cur[i] = h;
+            const e = elevP[i];
+            const full = 0.7 + 9.5 * Math.pow(e, 0.8);
+            const k = reduce || !topoReady ? 1 : Math.min(1, Math.max(0, (t - reliefT0 - ((p.lat + 90) / 180) * 0.6) / 0.8));
+            const height = Math.max(0.05, full * (1 - (1 - k) ** 3)) + s * 5 + h * 9;
+            d.position.copy(u).multiplyScalar(100.3); d.quaternion.copy(p.q); d.scale.set(1, 1, height); d.updateMatrix();
+            relief.setMatrixAt(i, d.matrix);
+            tmp.copy(base[i]).lerp(SOFT, Math.min(1, s * 0.85 + e * 0.4)).lerp(HOT, Math.min(1, h));
+            relief.setColorAt(i, tmp);
+            if (s || h) busy = true;
+          }
+          relief.instanceMatrix.needsUpdate = true; if (relief.instanceColor) relief.instanceColor.needsUpdate = true;
+          idle = !busy; dirty = false;
         }
-        relief.instanceMatrix.needsUpdate = true; if (relief.instanceColor) relief.instanceColor.needsUpdate = true;
-        dirty = false;
       } else if (active || dirty || !idle) {
         let busy = false;
         const { pts, base, cur, cw, d, dots } = field;
@@ -546,6 +617,7 @@ export default function GlobeView({ pins, unplaced }: Props) {
       <div className="gctl">
         {night && (
           <div className="gctl__time">
+            <span className="gctl__you">{loc === 'asking' ? 'Finding you…' : loc === 'on' ? `You · ${youInfo}` : loc === 'denied' ? 'Location off · real sun only' : ''}</span>
             <span>{offset === 0 ? 'Live' : `${offset > 0 ? '+' : '−'}${Math.floor(Math.abs(offset) / 60)}h`}</span>
             <input type="range" min={-720} max={720} step={15} value={offset} aria-label="Time of day" onChange={(e) => setOffsetState(+e.target.value)} onDoubleClick={() => setOffsetState(0)} />
             <b>{clock}</b>
