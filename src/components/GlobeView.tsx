@@ -379,6 +379,14 @@ export default function GlobeView({ pins, unplaced, base }: Props) {
     const tick = () => {
       const t = performance.now() / 1000;
       if (touched.current && performance.now() - lastAct > 10000 && !openRef.current) settle();
+      // anything the quick view covers is hidden, so nothing ever sits on top of its text (some phone browsers paint the badges above it)
+      const card = openRef.current ? document.querySelector('.gcard') as HTMLElement | null : null;
+      const cr = card ? card.getBoundingClientRect() : null;
+      document.querySelectorAll('.gl').forEach((el) => {
+        let under = false;
+        if (cr) { const r = el.getBoundingClientRect(); under = r.right > cr.left - 8 && r.left < cr.right + 8 && r.bottom > cr.top - 8 && r.top < cr.bottom + 8; }
+        if (el.classList.contains('is-under') !== under) el.classList.toggle('is-under', under);
+      });
       stems.forEach((v, k) => {
         const x = Math.min(1, Math.max(0, (t - v.born) / 0.7));
         v.pivot.scale.z = Math.max(0.001, easeBack(x));
