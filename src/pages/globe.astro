@@ -50,7 +50,7 @@ const pins = [...grouped.values()].sort((a, b) => b.projects.length - a.projects
   .globe-page h1 { font-size: 46px; font-weight: 700; letter-spacing: -0.03em; line-height: 1em; }
   .globe-page p { max-width: 520px; margin-top: 10px; font-size: 16px; line-height: 1.5em; color: var(--muted); }
   .globe-page astro-island { display: contents; }
-  .globe { position: fixed; z-index: -1; inset: 0;
+  .globe { pointer-events: auto; position: fixed; z-index: -1; inset: 0;
     background: radial-gradient(46% 56% at 50% 52%, rgba(255, 92, 0, 0.11) 0%, rgba(255, 92, 0, 0.035) 45%, transparent 72%), radial-gradient(120% 120% at 50% 45%, #17110d 0%, var(--bg) 78%); }
   .globe__canvas { position: absolute; inset: 0; cursor: grab; }
   .globe__canvas:active { cursor: grabbing; }
