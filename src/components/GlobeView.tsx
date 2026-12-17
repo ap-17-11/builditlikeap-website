@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import Globe from 'globe.gl';
 import { MeshPhongMaterial } from 'three';
 import { feature } from 'topojson-client';
+import { geoArea, geoCentroid, geoContains } from 'd3-geo';
 import world from 'world-atlas/countries-110m.json';
 
 export interface Proj { title: string; year: string; category: string; type: string; subtitle: string; role: string; location: string; image: string; href: string }
@@ -15,73 +16,105 @@ export default function GlobeView({ pins, unplaced }: Props) {
   const holder = useRef<HTMLDivElement>(null);
   const globe = useRef<any>(null);
   const timer = useRef(0);
+  const touched = useRef(false);
   const [open, setOpen] = useState<Open | null>(null);
-  const openRef = useRef<Open | null>(null);
-  openRef.current = open;
   const total = pins.reduce((n, p) => n + p.projects.length, 0);
 
   const cancel = () => window.clearTimeout(timer.current);
   const later = () => { cancel(); timer.current = window.setTimeout(() => setOpen((o) => (o && !o.pinned ? null : o)), 220); };
-  const show = useCallback((pin: Pin, el: HTMLElement, pinned: boolean) => {
-    const w = wrap.current!.getBoundingClientRect(), r = el.getBoundingClientRect();
+  const showAt = useCallback((pin: Pin, x: number, y: number, pinned: boolean) => {
     cancel();
-    setOpen((o) => (o && o.pinned && !pinned && o.name !== pin.name ? o : { name: pin.name, items: pin.projects, x: r.left - w.left + r.width / 2, y: r.top - w.top + r.height / 2, pinned }));
+    setOpen((o) => (o && o.pinned && !pinned && o.name !== pin.name ? o : { name: pin.name, items: pin.projects, x, y, pinned }));
   }, []);
-  const handlers = useRef({ show, later });
-  handlers.current = { show, later };
+  const handlers = useRef({ showAt, later });
+  handlers.current = { showAt, later };
 
   useEffect(() => {
     const host = holder.current!;
-    const countries = (feature(world as any, (world as any).objects.countries) as any).features;
+    const features: any[] = (feature(world as any, (world as any).objects.countries) as any).features;
+    // countries that hold a project get their name all the time; the rest appear when you zoom in
+    const home = new Set<any>();
+    pins.forEach((p) => { const f = features.find((c) => geoContains(c, [p.lng, p.lat])); if (f) home.add(f); });
+    const short: Record<string, string> = { 'United States of America': 'USA' };
+    const names = features.map((f) => {
+      const [lng, lat] = geoCentroid(f);
+      const name = f.properties?.name ?? '';
+      return { kind: 'country', text: short[name] ?? name, lat, lng, mine: home.has(f), area: geoArea(f), f };
+    }).filter((d) => d.text && !Number.isNaN(d.lat));
+    const counts = pins.map((p) => ({ kind: 'count', text: String(p.projects.length), lat: p.lat, lng: p.lng, pin: p }));
+    const labelsFor = (zoomed: boolean) => [...names.filter((d) => d.mine || (zoomed && d.area > 0.004)), ...counts];
+
     const mat = new MeshPhongMaterial({ color: '#17120f', emissive: '#0d0a08', shininess: 6 });
-    const els = pins.map((pin) => {
-      const n = pin.projects.length;
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'gpin';
-      const size = 26 + Math.min(n, 4) * 3;
-      b.style.width = b.style.height = size + 'px';
-      b.setAttribute('aria-label', `${pin.name}: ${n} project${n > 1 ? 's' : ''}`);
-      b.innerHTML = `<i></i><span>${n}</span>`;
-      b.addEventListener('mouseenter', () => handlers.current.show(pin, b, false));
-      b.addEventListener('focus', () => handlers.current.show(pin, b, false));
-      b.addEventListener('mouseleave', () => handlers.current.later());
-      b.addEventListener('click', (e) => {
-        e.stopPropagation();
-        globe.current?.pointOfView({ lat: pin.lat, lng: pin.lng, altitude: 1.35 }, 900);
-        window.setTimeout(() => handlers.current.show(pin, b, true), 950);
-        handlers.current.show(pin, b, true);
-      });
-      return { ...pin, el: b };
-    });
+    let hovered: Pin | null = null;
     const g = (Globe as any)({ animateIn: true })(host)
       .backgroundColor('rgba(0,0,0,0)')
       .globeMaterial(mat)
       .showAtmosphere(true).atmosphereColor('#ff5c00').atmosphereAltitude(0.22)
-      .polygonsData(countries)
-      .polygonCapColor(() => '#2b211a')
+      .polygonsData(features)
+      .polygonCapColor((f: any) => (home.has(f) ? '#3a2a1e' : '#2b211a'))
       .polygonSideColor(() => 'rgba(0,0,0,0)')
       .polygonStrokeColor(() => '#7a4a2c')
-      .polygonAltitude(0.006)
-      .htmlElementsData(els)
-      .htmlLat('lat').htmlLng('lng').htmlAltitude(0.015)
-      .htmlElement((d: any) => d.el);
+      .polygonAltitude(0.003)
+      // a pulse on the surface under every place
+      .ringsData(pins)
+      .ringLat('lat').ringLng('lng')
+      .ringColor(() => (t: number) => `rgba(255,92,0,${(1 - t) * 0.7})`)
+      .ringAltitude(0.0045).ringMaxRadius((p: Pin) => 2 + Math.min(p.projects.length, 4) * 0.5)
+      .ringPropagationSpeed(1.1).ringRepeatPeriod(2400)
+      // the dots and their numbers are objects on the globe, so they turn with it
+      .pointsData(pins)
+      .pointLat('lat').pointLng('lng')
+      .pointAltitude(0.009)
+      .pointRadius((p: Pin) => 1.15 + Math.min(p.projects.length, 4) * 0.3)
+      .pointResolution(28)
+      .pointsMerge(false)
+      .pointsTransitionDuration(0)
+      .pointColor((p: Pin) => (p === hovered ? '#ffffff' : '#ff5c00'))
+      .labelsData(labelsFor(false))
+      .labelLat('lat').labelLng('lng').labelText('text')
+      .labelIncludeDot(false).labelDotRadius(0).labelResolution(3)
+      .labelSize((d: any) => (d.kind === 'count' ? 2.1 : d.mine ? 1.45 : 1.05))
+      .labelAltitude((d: any) => (d.kind === 'count' ? 0.0125 : 0.0045))
+      .labelColor((d: any) => (d.kind === 'count' ? '#16110d' : d.mine ? 'rgba(255,214,184,0.9)' : 'rgba(215,185,165,0.5)'))
+      .labelsTransitionDuration(0);
     globe.current = g;
+
+    const refresh = () => g.pointsData(g.pointsData());
+    const over = (pin: Pin | null) => {
+      if (pin === hovered) return;
+      hovered = pin; refresh();
+      if (pin) { const c = g.getScreenCoords(pin.lat, pin.lng, 0.01); handlers.current.showAt(pin, c.x, c.y, false); }
+      else handlers.current.later();
+    };
+    const pinOf = (d: any): Pin | null => (d?.pin ?? (d?.projects ? d : null));
+    const pick = (d: any) => {
+      const pin = pinOf(d); if (!pin) return;
+      g.pointOfView({ lat: pin.lat, lng: pin.lng, altitude: 1.35 }, 900);
+      handlers.current.showAt(pin, wrap.current!.clientWidth / 2, wrap.current!.clientHeight / 2, true);
+      window.setTimeout(() => { const c = g.getScreenCoords(pin.lat, pin.lng, 0.01); handlers.current.showAt(pin, c.x, c.y, true); }, 950);
+    };
+    g.onPointHover((d: any) => over(pinOf(d))).onLabelHover((d: any) => over(pinOf(d)))
+      .onPointClick(pick).onLabelClick(pick);
+
+    // country names for the rest of the world come in once you are close enough
+    let zoomed = false;
+    g.onZoom(({ altitude }: { altitude: number }) => { const z = altitude < 1.3; if (z !== zoomed) { zoomed = z; g.labelsData(labelsFor(z)); } });
+
     const c = g.controls();
     c.enablePan = false; c.zoomSpeed = 0.7; c.rotateSpeed = 0.6; c.minDistance = 135; c.maxDistance = 520;
-    c.autoRotate = true; c.autoRotateSpeed = 0.45;
+    c.autoRotate = true; c.autoRotateSpeed = 0.45; host.dataset.rot = '1';
     g.pointOfView({ lat: 24, lng: 95, altitude: 1.9 });
     const fit = () => { const r = wrap.current!.getBoundingClientRect(); g.width(r.width).height(r.height); };
     fit();
     const ro = new ResizeObserver(fit); ro.observe(wrap.current!);
-    // a drag or zoom closes a quick view that only follows the mouse
-    const away = () => setOpen((o) => (o && !o.pinned ? null : o));
-    c.addEventListener('start', away);
-    return () => { ro.disconnect(); cancel(); c.removeEventListener('start', away); g._destructor?.(); host.innerHTML = ''; };
+    // once you take hold of the globe it never moves by itself again
+    const start = () => { touched.current = true; c.autoRotate = false; host.dataset.rot = '0'; setOpen((o) => (o && !o.pinned ? null : o)); };
+    c.addEventListener('start', start);
+    return () => { ro.disconnect(); cancel(); c.removeEventListener('start', start); g._destructor?.(); host.innerHTML = ''; };
   }, [pins]);
 
-  // the globe rests while a quick view is open
-  useEffect(() => { const c = globe.current?.controls(); if (c) c.autoRotate = !open; }, [open]);
+  // before you touch it the globe turns slowly, and rests while a quick view is open
+  useEffect(() => { const c = globe.current?.controls(); if (c) c.autoRotate = !touched.current && !open; }, [open]);
 
   const dock = () => { cancel(); setOpen({ name: 'No fixed location', items: unplaced, x: 0, y: 0, pinned: true, dock: true }); };
   const ww = wrap.current?.clientWidth ?? 1200, wh = wrap.current?.clientHeight ?? 700;

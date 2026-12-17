@@ -26,7 +26,6 @@ for (const c of cards) {
 const pins = [...grouped.values()].sort((a, b) => b.projects.length - a.projects.length);
 ---
 <Base title="Works on a globe" theme="dark">
-  <ScrollHint target="About" href={url('/about')} direction="up" />
   <section class="globe-page">
     <div class="globe-page__head">
       <div>
@@ -53,13 +52,6 @@ const pins = [...grouped.values()].sort((a, b) => b.projects.length - a.projects
   .globe__legend { z-index: 30; position: absolute; right: 16px; bottom: 14px; font-size: 12px; font-weight: 600; letter-spacing: 0.04em; color: var(--muted); pointer-events: none; }
   .globe__unplaced { z-index: 30; position: absolute; left: 14px; bottom: 12px; font: 600 12px/1 var(--font); letter-spacing: 0.03em; color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: 100px; padding: 9px 14px; cursor: pointer; transition: background-color 0.25s cubic-bezier(0.16, 1, 0.3, 1), color 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s cubic-bezier(0.16, 1, 0.3, 1); }
   @media (hover: hover) and (pointer: fine) { .globe__unplaced:hover { background: var(--accent); border-color: var(--accent); color: var(--on-accent); } }
-
-  /* a count on every place */
-  .gpin { position: relative; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: var(--accent); color: var(--on-accent); font: 700 13px/1 var(--font); cursor: pointer; pointer-events: auto; translate: -50% -50%; box-shadow: 0 0 0 4px rgba(255, 92, 0, 0.28), 0 4px 14px rgba(0, 0, 0, 0.5); transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.25s; }
-  .gpin i { position: absolute; inset: -2px; border-radius: 50%; border: 2px solid var(--accent); opacity: 0; animation: gpulse 2.4s cubic-bezier(0.16, 1, 0.3, 1) infinite; pointer-events: none; }
-  .gpin span { position: relative; }
-  .gpin:hover, .gpin:focus-visible { transform: scale(1.22); background: #fff; color: #16110d; box-shadow: 0 0 0 7px rgba(255, 92, 0, 0.45), 0 6px 20px rgba(0, 0, 0, 0.55); outline: none; }
-  @keyframes gpulse { 0% { transform: scale(1); opacity: 0.8; } 100% { transform: scale(1.9); opacity: 0; } }
 
   /* the quick view */
   .gcard { position: absolute; z-index: 40; display: flex; flex-direction: column; background: rgba(20, 15, 12, 0.94); backdrop-filter: blur(14px); border: 1px solid var(--line-strong); border-radius: 16px; box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55); animation: gcard-in 0.32s cubic-bezier(0.16, 1, 0.3, 1); overflow: hidden; }
