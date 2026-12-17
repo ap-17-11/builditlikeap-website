@@ -4,7 +4,7 @@ import { BoxGeometry, BufferAttribute, BufferGeometry, CircleGeometry, Color, Cy
 import { feature } from 'topojson-client';
 import { contours as d3contours } from 'd3-contour';
 import { geoArea, geoCentroid, geoContains, geoDistance, geoEquirectangular, geoPath } from 'd3-geo';
-import world from 'world-atlas/countries-110m.json';
+import world from 'world-atlas/countries-50m.json';
 
 export interface Proj { title: string; year: string; category: string; type: string; subtitle: string; role: string; location: string; image: string; href: string }
 export interface Pin { name: string; lat: number; lng: number; projects: Proj[] }
@@ -107,7 +107,7 @@ export default function GlobeView({ pins, unplaced, base }: Props) {
     const rad = Math.PI / 180;
     const unit = (lat: number, lng: number) => { const phi = (90 - lat) * rad, th = (90 - lng) * rad; return new Vector3(Math.sin(phi) * Math.cos(th), Math.cos(phi), Math.sin(phi) * Math.sin(th)); };
     const field = (() => {
-      const W = 1440, H = 720;
+      const W = 2160, H = 1080;
       const mk = (draw: (path: any) => void) => {
         const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
         const ctx = cv.getContext('2d', { willReadFrequently: true })!;
