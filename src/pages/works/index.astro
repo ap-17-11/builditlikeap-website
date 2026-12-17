@@ -23,7 +23,10 @@ const years = [...new Set(['2026', '2025', '2024', '2023', '2022', '2021', '2020
         <h1>WORKS</h1>
         <p>Architecture, design, and computation.</p>
       </div>
-      <a class="pill works__switch" href={url('/globe')}>Globe view</a>
+      <div class="seg" role="group" aria-label="View">
+        <a href={url('/works')} aria-current="page">Grid</a>
+        <a href={url('/globe')}>Globe</a>
+      </div>
     </div>
     <WorksGallery client:load cards={cards} categories={categories} years={years} />
   </section>
@@ -32,7 +35,6 @@ const years = [...new Set(['2026', '2025', '2024', '2023', '2022', '2021', '2020
 <style is:global>
   .works { width: 100%; display: flex; flex-direction: column; align-items: flex-start; padding: 56px 14px 80px; }
   .works__head { width: 100%; display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
-  .works__switch { border: 1px solid var(--accent); color: var(--accent); padding: 11px 20px; flex: none; }
   .works h1 { font-size: 46px; font-weight: 700; letter-spacing: -0.03em; line-height: 1em; }
   .works p { max-width: 520px; font-size: 18px; line-height: 1.5em; color: var(--muted); }
   .works > astro-island { width: 100%; }

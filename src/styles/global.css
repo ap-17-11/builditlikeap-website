@@ -115,3 +115,11 @@ a { color: inherit; }
 @media (hover: hover) and (pointer: fine) {
   .back:hover, .pager a:hover { background: var(--accent); color: var(--on-accent); box-shadow: 0 0 0 7px var(--accent); }
 }
+
+  /* Grid | Globe switch */
+  .seg { display: inline-flex; flex: none; padding: 3px; border: 1px solid var(--line); border-radius: 100px; }
+  .seg a { padding: 9px 18px; border-radius: 100px; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none; color: var(--muted); transition: background-color 0.18s cubic-bezier(0.23, 1, 0.32, 1), color 0.18s cubic-bezier(0.23, 1, 0.32, 1), transform 0.16s cubic-bezier(0.23, 1, 0.32, 1); }
+  .seg a[aria-current='page'] { background: var(--accent); color: var(--on-accent); }
+  .seg a:active { transform: scale(0.97); }
+  @media (hover: hover) and (pointer: fine) { .seg a:not([aria-current='page']):hover { color: var(--text); background: var(--surface-2); } }
+
