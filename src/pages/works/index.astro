@@ -2,7 +2,6 @@
 import Base from '../../layouts/Base.astro';
 import WorksGallery from '../../components/WorksGallery';
 import ScrollHint from '../../components/ScrollHint';
-import ScrollNextPage from '../../components/ScrollNextPage';
 import { getProjects } from '../../lib/projects';
 import { url } from '../../lib/url';
 import { img } from '../../lib/images';
@@ -23,7 +22,6 @@ const years = [...new Set(['2026', '2025', '2024', '2023', '2022', '2021', '2020
     <p>Architecture, design, and computation.</p>
     <WorksGallery client:load cards={cards} categories={categories} years={years} />
   </section>
-  <ScrollNextPage client:idle label="Keep scrolling for Contact" nextPath={url('/contact')} prevLabel="Keep scrolling for About" prevPath={url('/about')} />
   <ScrollHint target="Contact" href={url('/contact')} />
 </Base>
 <style is:global>

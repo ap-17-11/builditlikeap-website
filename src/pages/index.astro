@@ -2,7 +2,6 @@
 import Base from '../layouts/Base.astro';
 import WaterReveal from '../components/WaterReveal';
 import ScrollHint from '../components/ScrollHint';
-import ScrollNextPage from '../components/ScrollNextPage';
 import { url } from '../lib/url';
 ---
 <Base title="Home">
@@ -14,7 +13,6 @@ import { url } from '../lib/url';
       <div class="hero__bottom"><ScrollHint target="About" href={url('/about')} /></div>
     </div>
   </section>
-  <ScrollNextPage client:idle label="Keep scrolling for About" nextPath={url('/about')} />
 </Base>
 <style>
   .hero { position: relative; width: 100%; height: 100vh; min-height: 560px; overflow: clip; display: flex; flex-direction: column; justify-content: flex-end; }

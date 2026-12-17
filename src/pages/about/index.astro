@@ -1,7 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
 import ScrollHint from '../../components/ScrollHint';
-import ScrollNextPage from '../../components/ScrollNextPage';
 import { url } from '../../lib/url';
 import { img } from '../../lib/images';
 import site from '../../config/site.json';
@@ -24,7 +23,6 @@ const portrait = await img(site.portrait, 600);
       <p class="bio">Anantha Padmanabhan is a Graduate Architect currently pursuing a Master of Architecture II at the Harvard University Graduate School of Design (GSD). He graduated with distinction from Cochin University of Science and Technology, where he received the Academic Excellence Award for outstanding performance in Architectural Thesis. His academic and professional work spans residential, commercial, and public projects, with experience at Malik Architecture (Mumbai, India), Takashi Niwa Architects (Hanoi, Vietnam / Tokyo, Japan), and Tomohiro Hata Architects &amp; Associates (Kobe, Japan).</p>
     </div>
   </section>
-  <ScrollNextPage client:idle label="Keep scrolling for Works" nextPath={url('/works')} prevLabel="Keep scrolling for Home" prevPath={url('/')} />
   <ScrollHint target="Works" href={url('/works')} />
 </Base>
 <style>

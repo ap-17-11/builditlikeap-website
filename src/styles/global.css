@@ -100,13 +100,8 @@ a { color: inherit; }
 /* ---- scroll hints ---- */
 .hint-pill { width: 100%; display: flex; justify-content: center; padding: 18px 0; }
 .hint-pill a { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--accent); border-radius: 100px; padding: 10px 20px; font-weight: 600; font-size: 13px; letter-spacing: 0.02em; color: var(--accent); text-decoration: none; user-select: none; }
-.hint { width: 100%; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 22px 0; font-weight: 600; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); user-select: none; }
-.hint--up { flex-direction: column-reverse; }
-.hint__arrow { font-size: 18px; line-height: 1; display: inline-block; animation: hint-down 1.6s ease-in-out infinite; }
-.hint--up .hint__arrow { animation-name: hint-up; }
-@keyframes hint-down { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(6px); } }
-@keyframes hint-up { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
-@media (min-width: 1200px) { .hint-pill { display: none; } .hint { display: flex; } }
+/* a button at the bottom of the screen even when the page is short; the up-buttons stay at the top */
+.hint-pill--down { margin-top: auto; padding-bottom: 28px; }
 
 /* ---- button hover: fill with the accent, press in on click ---- */
 .pill, .hint-pill a { transition: background-color 0.25s cubic-bezier(0.16, 1, 0.3, 1), color 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s cubic-bezier(0.16, 1, 0.3, 1), transform 0.2s cubic-bezier(0.16, 1, 0.3, 1); }
