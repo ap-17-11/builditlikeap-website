@@ -7,7 +7,7 @@ import { img } from '../lib/images';
 import places from '../config/places.json';
 
 // Projects are placed by the free-text "Location" field. Locations that are not in src/config/places.json
-// (Remote, Hypothetical, Worldwide, empty, or a new place) are listed as "No fixed location".
+// (Remote, Hypothetical, Worldwide, empty, or a new place) are not shown on the globe, only in the grid.
 const lookup = places as Record<string, { place: string; lat: number; lng: number }>;
 const projects = await getProjects();
 const cards = await Promise.all(projects.map(async ({ id, data }) => ({
@@ -36,7 +36,7 @@ const pins = [...grouped.values()].sort((a, b) => b.projects.length - a.projects
         <a href={url('/globe')} aria-current="page">Globe</a>
       </div>
     </div>
-    <GlobeView client:only="react" pins={pins} unplaced={unplaced} base={url('/')} />
+    <GlobeView client:only="react" pins={pins} unplaced={[]} base={url("/")} />
   </section>
 </Base>
 <style is:global>
