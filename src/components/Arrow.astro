@@ -1,8 +1,8 @@
 ---
-// One chunky arrow for the whole site (thick shaft, mitred head), drawn in the current text colour.
+// One chunky arrow for the whole site (thick shaft, rounded ends), drawn in the current text colour.
 interface Props { dir?: 'left' | 'right' | 'up' | 'down'; gap?: 'start' | 'end'; }
 const { dir = 'right', gap } = Astro.props;
-const turn = { left: 0, right: 180, up: 90, down: -90 }[dir];
+const turn = { right: 0, left: 180, up: -90, down: 90 }[dir];
 const margin = gap === 'start' ? 'margin-right:0.5em;' : gap === 'end' ? 'margin-left:0.5em;' : '';
 ---
-<svg viewBox="0 0 560 560" fill="currentColor" aria-hidden="true" focusable="false" style={`display:inline-block;width:1em;height:1em;flex:none;vertical-align:-0.14em;transform:rotate(${turn}deg);${margin}`}><path d="M28 279 283 24 353 96 225 224H531V334H225L353 462 283 534Z" /></svg>
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" style={`display:inline-block;width:1em;height:1em;flex:none;vertical-align:-0.14em;transform:rotate(${turn}deg);${margin}`}><path d="M4.5 12H19.5M13 5.5 19.5 12 13 18.5" /></svg>
