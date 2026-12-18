@@ -29,7 +29,6 @@ const pins = [...grouped.values()].sort((a, b) => b.projects.length - a.projects
     <div class="globe-page__head">
       <div>
         <h1>WORKS</h1>
-        <p>Every project, placed where it was built.</p>
       </div>
       <div class="seg" role="group" aria-label="View">
         <a href={url('/works/grid')}>Grid</a>
@@ -150,5 +149,6 @@ const pins = [...grouped.values()].sort((a, b) => b.projects.length - a.projects
     .gcard__head button:hover { color: var(--text); }
   }
   @media (prefers-reduced-motion: reduce) { .gcard, .gcard li { animation: none; } .gindex button span, .gindex button i { transition: none; } }
-  @media (min-width: 900px) { .globe-page { padding: 92px 48px 0; } .globe-page h1 { font-size: 60px; } }
+  @media (min-width: 900px) { .globe-page { padding: 92px 48px 0; } }
+  @media (min-width: 1200px) { .globe-page h1 { font-size: 88px; } }
 </style>
