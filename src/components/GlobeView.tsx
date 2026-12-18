@@ -253,6 +253,9 @@ export default function GlobeView({ pins, unplaced, base }: Props) {
       .arcDashAnimateTime(reduce ? 0 : 1700).arcsTransitionDuration(0)
       .objectsData(markers)
       .objectLat('lat').objectLng('lng').objectAltitude(BASE_ALT).objectFacesSurface(true).objectLabel(() => '')
+      // the whole pin is a target, not just the number: hovering or clicking the stem or its foot does the same as the badge
+      .onObjectHover((o: any) => over(o ? o.key : null))
+      .onObjectClick((o: any) => { if (o) pick(o); })
       .objectThreeObject((m: Marker) => {
         const L = stemLen(m.n);
         const group = new Group(), pivot = new Object3D();
@@ -260,7 +263,12 @@ export default function GlobeView({ pins, unplaced, base }: Props) {
         const rod = new Mesh(new CylinderGeometry(0.28, 0.28, L, 8, 1, true), mat);
         rod.rotation.x = Math.PI / 2; rod.position.z = L / 2;
         const foot = new Mesh(new CircleGeometry(1.1, 24), new MeshBasicMaterial({ color: '#ff5c00', transparent: true, opacity: 0.9, depthWrite: false }));
-        group.add(foot); pivot.add(rod); group.add(pivot);
+        // a wider, invisible copy of the stem and foot, so the pin is easy to hit
+        const hitMat = new MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false });
+        const hitRod = new Mesh(new CylinderGeometry(2.4, 2.4, L + 4, 8, 1, false), hitMat);
+        hitRod.rotation.x = Math.PI / 2; hitRod.position.z = (L + 4) / 2 - 2;
+        const hitFoot = new Mesh(new CircleGeometry(3.2, 16), hitMat);
+        group.add(foot, hitFoot); pivot.add(rod); group.add(pivot); group.add(hitRod);
         pivot.scale.z = reduce ? 1 : 0.001;
         stems.set(m.key, { pivot, mat, born: performance.now() / 1000 + markers.indexOf(m) * 0.06 });
         return group;
@@ -290,12 +298,12 @@ export default function GlobeView({ pins, unplaced, base }: Props) {
       })
       .htmlElementVisibilityModifier((el: HTMLElement, visible: boolean) => { el.classList.toggle('is-back', !visible); })
       .htmlTransitionDuration(0);
-    globe.current = g;
     // the dots: one live level at a time (denser the closer you are), with the previous one fading out behind it
     const D0 = 270; // the camera distance at which a dot looks as it always did
     const dotsGroup = new Group();
     const initialView = unit(22, 98);
-    let lv = field.makeLevel(0, 1.25, true, initialView, Math.PI);
+    const STEP0 = 1.25; // lattice step (degrees) at the reference distance
+    let lv = field.makeLevel(0, STEP0, true, initialView, Math.PI);
     dotsGroup.add(lv.mesh);
     const fading: { lv: typeof lv; t0: number; dir: 1 | -1 }[] = [];
     let lastRebuild = 0;
@@ -304,7 +312,7 @@ export default function GlobeView({ pins, unplaced, base }: Props) {
       const q = (dist - 100.35) / (D0 - 100.35); // perspective size depends on the distance to the surface, not to the centre
       field.uScale.value = q;
       if (now - lastRebuild < 140) return;
-      const j = Math.max(-6, Math.min(4, Math.round(2 * Math.log2(q))));
+      const j = Math.max(-16, Math.min(12, Math.round(4 * Math.log2(q))));
       // how much of the globe is actually on screen: the corner ray of the view, or the horizon, whichever comes first
       const half = Math.atan(Math.tan((cam.fov * Math.PI) / 360) * Math.sqrt(1 + cam.aspect * cam.aspect));
       const sinB = (dist * Math.sin(half)) / 100.35;
@@ -314,7 +322,7 @@ export default function GlobeView({ pins, unplaced, base }: Props) {
       const centre = cam.position.clone().normalize();
       if (lv.j === j && lv.full === full && (full || lv.centre.angleTo(centre) < 0.13)) return;
       lastRebuild = now;
-      const next = field.makeLevel(j, 1.25 * 2 ** (j / 2), full, centre, cap);
+      const next = field.makeLevel(j, STEP0 * 2 ** (j / 4), full, centre, cap);
       next.mesh.material.opacity = 0; dotsGroup.add(next.mesh);
       fading.push({ lv: next, t0: now, dir: 1 }, { lv, t0: now, dir: -1 });
       lv = next; dirty = true; idle = false;
