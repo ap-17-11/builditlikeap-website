@@ -3,6 +3,7 @@ title: "Silicon Alley"
 draft: false
 order: 2
 type: "Academic"
+instructor: "Panagiotis Michalatos"
 category: "Architecture"
 year: "2026"
 subtitle: "Translating between circuits and cities with machines."
