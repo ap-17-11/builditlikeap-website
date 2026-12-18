@@ -1,4 +1,5 @@
 ---
+import Arrow from '../../components/Arrow.astro';
 import Base from '../../layouts/Base.astro';
 import { url } from '../../lib/url';
 import cv from '../../config/cv.json';
@@ -10,13 +11,13 @@ const label = (l: string) => abs(l).replace(/^https?:\/\/(www\.)?/, '').replace(
 <Base title="CV" theme="light">
   <section class="cv">
     <div class="top">
-      <a class="back" href={url('/about')}>←&nbsp; About</a>
+      <a class="back" href={url('/about')}><Arrow dir="left" gap="start" />About</a>
       <h1>CV</h1>
     </div>
 
     <div class="car" data-car>
-      <button class="arrow arrow--prev" data-prev type="button" aria-label="Previous sections">←</button>
-      <button class="arrow arrow--next" data-next type="button" aria-label="Next sections">→</button>
+      <button class="arrow arrow--prev" data-prev type="button" aria-label="Previous sections"><Arrow dir="left" /></button>
+      <button class="arrow arrow--next" data-next type="button" aria-label="Next sections"><Arrow dir="right" /></button>
       <div class="viewport" data-viewport>
         <div class="track" data-track>
           {cv.map((s: any) => (

@@ -1,4 +1,5 @@
 ---
+import Arrow from '../../components/Arrow.astro';
 import Base from '../../layouts/Base.astro';
 import CurrencyGallery from '../../components/CurrencyGallery';
 import { getCurrency } from '../../lib/currency';
@@ -12,7 +13,7 @@ const items = await Promise.all((await getCurrency()).map(async ({ id, data }) =
 ---
 <Base title="Hobbies / Currency" theme="dark">
   <section class="currency">
-    <a class="back" href={url('/hobbies')}>←&nbsp; Hobbies</a>
+    <a class="back" href={url('/hobbies')}><Arrow dir="left" gap="start" />Hobbies</a>
     <header>
       <p class="eyebrow">Hobby</p>
       <h1>Banknotes &amp; Coins</h1>

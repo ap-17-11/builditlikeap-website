@@ -1,3 +1,4 @@
+import Arrow from './Arrow';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Globe from 'globe.gl';
 import { BoxGeometry, BufferAttribute, BufferGeometry, CircleGeometry, Color, CylinderGeometry, Group, InstancedMesh, LineBasicMaterial, LineSegments, Mesh, MeshBasicMaterial, MeshPhongMaterial, Object3D, Quaternion, ShaderMaterial, SphereGeometry, Vector3 } from 'three';
@@ -568,7 +569,7 @@ export default function GlobeView({ pins, unplaced, base }: Props) {
                     <em>{[p.year, p.category].filter(Boolean).join(' · ')}</em>
                     {(p.place || p.role || p.subtitle) && <small>{p.place || p.role || p.subtitle}</small>}
                   </span>
-                  <span className="gcard__go">→</span>
+                  <span className="gcard__go"><Arrow dir="right" /></span>
                 </a>
               </li>
             ))}

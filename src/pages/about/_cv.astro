@@ -1,4 +1,5 @@
 ---
+import Arrow from '../../components/Arrow.astro';
 // Draft, as it was in Framer: the underscore in the file name keeps it off the site.
 // To publish it at /about/cv, rename this file to cv.astro.
 import Base from '../../layouts/Base.astro';
@@ -371,7 +372,7 @@ const sections: { label: string; entries: Entry[] }[] = [
 ---
 <Base title="Curriculum Vitae">
   <article class="cv">
-    <a class="back" href={url('/about')}>←&nbsp; About</a>
+    <a class="back" href={url('/about')}><Arrow dir="left" gap="start" />About</a>
     <header>
       <p class="eyebrow">Curriculum Vitae</p>
       <h1>Anantha Padmanabhan<br />Vijayakumar Sangeetha</h1>
@@ -385,7 +386,7 @@ const sections: { label: string; entries: Entry[] }[] = [
             {e.meta && <p class="meta">{e.meta}</p>}
             {e.role && <p>{e.role}</p>}
             {e.bullets.map((b) => <p>•&nbsp; {b}</p>)}
-            {e.view && <a href={url('/hobbies')}>View →</a>}
+            {e.view && <a href={url('/hobbies')}>View<Arrow dir="right" gap="end" /></a>}
           </div>
         ))}
       </section>

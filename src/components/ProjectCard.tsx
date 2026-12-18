@@ -1,3 +1,4 @@
+import Arrow from './Arrow';
 import { useEffect, useRef, useState } from 'react';
 
 /**
@@ -101,7 +102,7 @@ export default function ProjectCard({ card, index, touch, tapped, onTapOpen }: P
               ))}
             </div>
             <span style={{ alignSelf: 'flex-start', marginTop: 2, padding: '6px 12px', borderRadius: 999, border: `1.5px solid ${ACCENT}`, fontSize: 10, fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', color: ACCENT, whiteSpace: 'nowrap' }}>
-              View project &rarr;
+              View project <Arrow dir="right" gap="end" />
             </span>
           </div>
         </div>
