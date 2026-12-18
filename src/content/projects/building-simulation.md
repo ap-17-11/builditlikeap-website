@@ -9,7 +9,7 @@ subtitle: "Testing design decisions with ventilation, daylight and energy simula
 instructor: "Ryan Otterson"
 team: "Andrea Malta, Hannah Su"
 location: "Boston, MA, USA"
-cover: "/uploads/building-simulation-cover-stepped-se.jpg"
+cover: "/uploads/building-simulation-design-options.gif"
 gallery:
   - "/uploads/building-simulation-massing-context.jpg"
   - "/uploads/building-simulation-diagram-baseline.jpg"
@@ -19,7 +19,7 @@ gallery:
   - "/uploads/building-simulation-diagram-low.jpg"
 ---
 
-Good intentions do not always make a well-performing building, and rules of thumb often fail. SCI 6125 Building Simulation, at Harvard GSD, asks designers to build a simplified model of a building, use it to predict how the building behaves, and let the result change the design. The course works through three kinds of simulation: natural ventilation with computational fluid dynamics, daylight, and thermal and energy analysis. This page follows two group projects and the homework that led up to them.
+Good intentions do not always make a well-performing building, and rules of thumb often fail. SCI 6125 Building Simulation, at Harvard GSD, asks designers to build a simplified model of a building, use it to predict how the building behaves, and let the result change the design. The course works through three kinds of simulation: natural ventilation with computational fluid dynamics, daylight, and thermal and energy analysis. This page follows the two group projects.
 
 ## Project 1: Villa Savoye, natural ventilation
 
@@ -54,9 +54,3 @@ We simulated each design for a full year in EnergyPlus and compared site energy 
 Boston made us rethink the glass. We began with the idea that south glazing is free winter heat, but heating is 37 to 43% of every design's energy, and extra glass never lowered it because the glazing blocks much of the sun. It only added cooling in summer. In the three high-performance designs, cooling fell by about 40% and heating by 5 to 7% per square metre. The thin-winged low-performance design needs about 38% more heating than the baseline.
 
 We held the wall, roof and HVAC settings constant, so every difference comes from shape and glass. Lighting and equipment are fixed loads and make up about half of every design's energy, which is why our best design is 6.7% better and not 30%. CO2 followed EUI almost exactly, at 0.46 to 0.49 kg per kWh, because every run uses the same fuel mix. The envelope and fuel changes listed on our design sheets, such as triple glazing, thermal mass and electric heating, are what we would simulate next, since we expect them to move carbon most.
-
-## Homework
-
-Homework 1 compared where to place the windward and leeward openings of a room in FloVENT. The best of the three options, with a windward opening at z = 80 and a leeward opening at z = 110, gave the strongest stream of air across the room and into the courtyard. Homework 2 compared three designs for daylight autonomy, mean illuminance and heat transfer in a Grasshopper model.
-
-Homework 3 used ClimateStudio to improve a heating-dominated building one study at a time. A glazing upgrade did the most: replacing leaky double glazing with triple glazing cut site EUI from 187.7 to 128.0 kWh/m², about 32%. A heavier envelope assembly brought it to 119.4, and smaller windows on the north, east and west with larger shaded south windows reached 111. A final study added a high-thermal-mass concrete floor and natural ventilation, which held site EUI at 103.3 kWh/m². The carbon changed with the electricity grid, from 15.5 kg/m² with Vermont's grid, to 33.3 with Massachusetts's, to 68.3 with Wyoming's coal-heavy grid.
