@@ -120,53 +120,28 @@ export default function GlobeView({ pins, unplaced, base }: Props) {
       const at = (d: Uint8ClampedArray, lat: number, lng: number) => d[((Math.min(H - 1, Math.floor(((90 - lat) / 180) * H)) * W + Math.min(W - 1, Math.floor(((lng + 180) / 360) * W))) * 4) + 3] > 120;
       const MINE = new Color('#ff9a55'), REST = new Color('#8f8175');
 
-      // dots stay one size on screen: the shader multiplies each dot by (camera distance / reference distance),
-      // so zooming in shrinks them in the world, and the lattice below gets finer to keep the land covered
-      const uScale = { value: 1 };
-      const dotGeo = new CircleGeometry(0.4, 8);
-      const dotMat = () => {
-        const m = new MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 1, depthWrite: false });
-        m.onBeforeCompile = (sh) => { sh.uniforms.uScale = uScale; sh.vertexShader = 'uniform float uScale;\n' + sh.vertexShader.replace('#include <begin_vertex>', 'vec3 transformed = vec3(position) * uScale;'); };
-        return m;
-      };
-      const ZAX = new Vector3(0, 0, 1), qq = new Quaternion(), oo = new Object3D();
-      type Level = { mesh: InstancedMesh; n: number; ux: Float32Array; uy: Float32Array; uz: Float32Array; qx: Float32Array; qy: Float32Array; qz: Float32Array; qw: Float32Array; base: Float32Array; cur: Float32Array; cw: Float32Array; j: number; full: boolean; centre: Vector3 };
-      // an even lattice of land points at `step` degrees; when zoomed in only the part of the globe that can be seen (plus a margin) is filled
-      const makeLevel = (j: number, step: number, full: boolean, centre: Vector3, cap: number): Level => {
-        const cLat = Math.asin(Math.max(-1, Math.min(1, centre.y))), cLng = Math.atan2(centre.z, centre.x); // scene -> lat, lng (inverse of unit())
-        const centreLng = 90 - cLng / rad; // degrees east, after undoing theta = 90 - lng
-        const cosCap = Math.cos(cap), sinC = Math.sin(cLat), cosC = Math.cos(cLat);
-        const latLo = full ? -84 : Math.max(-84, (cLat - cap) / rad), latHi = full ? 84 : Math.min(84, (cLat + cap) / rad);
-        const X: number[] = [], Y: number[] = [], Zs: number[] = [], Q: number[] = [], B: number[] = [];
-        for (let lat = Math.ceil(latLo / step) * step; lat <= latHi; lat += step) {
-          const cl = Math.cos(lat * rad), k = Math.max(1, Math.round((360 * cl) / step)), dl = 360 / k;
-          let i0 = 0, i1 = k - 1, wrap = false;
-          if (!full) {
-            const num = (cosCap - Math.sin(lat * rad) * sinC) / (cl * cosC || 1e-6);
-            if (num > 1) continue;
-            if (num > -1) { const hw = Math.acos(num) / rad; i0 = Math.floor((centreLng - hw + 180) / dl) - 1; i1 = Math.ceil((centreLng + hw + 180) / dl) + 1; wrap = true; if (i1 - i0 + 1 >= k) { i0 = 0; i1 = k - 1; wrap = false; } }
-          }
-          for (let ii = i0; ii <= i1; ii++) {
-            const i = wrap ? ((ii % k) + k) % k : ii;
-            const lng = -180 + (i + 0.5) * dl;
-            if (!at(landPx, lat, lng)) continue;
-            const u = unit(lat, lng);
-            if (!full && u.dot(centre) < cosCap) continue;
-            qq.setFromUnitVectors(ZAX, u);
-            X.push(u.x); Y.push(u.y); Zs.push(u.z); Q.push(qq.x, qq.y, qq.z, qq.w);
-            const c = at(homePx, lat, lng) ? MINE : REST; B.push(c.r, c.g, c.b);
-          }
+      // points on land, evenly spread: used by the dots and by the relief
+      const pts: { u: Vector3; q: Quaternion; mine: boolean; lat: number; lng: number }[] = [];
+      const step = 1.25, o = new Object3D();
+      for (let lat = -84; lat <= 84; lat += step) {
+        const k = Math.max(1, Math.round(360 * Math.cos(lat * rad) / step));
+        for (let i = 0; i < k; i++) {
+          const lng = -180 + (i + 0.5) * (360 / k);
+          if (!at(landPx, lat, lng)) continue;
+          const u = unit(lat, lng);
+          o.position.copy(u).multiplyScalar(100.35); o.lookAt(u.clone().multiplyScalar(200)); o.updateMatrix();
+          pts.push({ u, q: o.quaternion.clone(), mine: at(homePx, lat, lng), lat, lng });
         }
-        const n = X.length, mesh = new InstancedMesh(dotGeo, dotMat(), Math.max(1, n));
-        mesh.frustumCulled = false; mesh.count = n;
-        const col = new Color();
-        for (let i = 0; i < n; i++) {
-          oo.position.set(X[i], Y[i], Zs[i]).multiplyScalar(100.35); oo.quaternion.set(Q[i * 4], Q[i * 4 + 1], Q[i * 4 + 2], Q[i * 4 + 3]); oo.scale.setScalar(1); oo.updateMatrix();
-          mesh.setMatrixAt(i, oo.matrix); col.setRGB(B[i * 3], B[i * 3 + 1], B[i * 3 + 2]); mesh.setColorAt(i, col);
-        }
-        const f = (a: number[], o: number) => Float32Array.from({ length: n }, (_, i) => a[i * 4 + o]);
-        return { mesh, n, ux: Float32Array.from(X), uy: Float32Array.from(Y), uz: Float32Array.from(Zs), qx: f(Q, 0), qy: f(Q, 1), qz: f(Q, 2), qw: f(Q, 3), base: Float32Array.from(B), cur: new Float32Array(n), cw: new Float32Array(n), j, full, centre: centre.clone() };
-      };
+      }
+      const n = pts.length;
+      const raw = pts.map((p) => (p.mine ? MINE : REST).clone());
+      const base = raw.map((c) => c.clone());
+      const cur = new Float32Array(n), cw = new Float32Array(n);
+      const d = new Object3D();
+
+      const dots = new InstancedMesh(new CircleGeometry(0.4, 8), new MeshBasicMaterial({ color: '#ffffff' }), n);
+      dots.frustumCulled = false;
+      pts.forEach((p, i) => { d.position.copy(p.u).multiplyScalar(100.35); d.quaternion.copy(p.q); d.scale.setScalar(1); d.updateMatrix(); dots.setMatrixAt(i, d.matrix); dots.setColorAt(i, base[i]); });
 
       // contours: filled in from real elevation data once it has loaded
       const L = { nv: 0, lug: new Float32Array(0), lraw: new Float32Array(0), lbase: new Float32Array(0), lcol: new Float32Array(0), cwL: new Float32Array(0), curL: new Float32Array(0) };
@@ -174,7 +149,7 @@ export default function GlobeView({ pins, unplaced, base }: Props) {
       const lines = new LineSegments(lgeo, new LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.95 }));
       lines.frustumCulled = false; lines.visible = false;
 
-      return { makeLevel, uScale, lines, L, lgeo, homePx, at };
+      return { dots, lines, pts, raw, base, cur, cw, d, n, L, lgeo, homePx, at };
     })();
 
     let cmode: Mode = 'dots', dirty = false, idle = true, topoReady = false;
@@ -298,36 +273,8 @@ export default function GlobeView({ pins, unplaced, base }: Props) {
       })
       .htmlElementVisibilityModifier((el: HTMLElement, visible: boolean) => { el.classList.toggle('is-back', !visible); })
       .htmlTransitionDuration(0);
-    // the dots: one live level at a time (denser the closer you are), with the previous one fading out behind it
-    const D0 = 270; // the camera distance at which a dot looks as it always did
-    const dotsGroup = new Group();
-    const initialView = unit(22, 98);
-    const STEP0 = 1.25; // lattice step (degrees) at the reference distance
-    let lv = field.makeLevel(0, STEP0, true, initialView, Math.PI);
-    dotsGroup.add(lv.mesh);
-    const fading: { lv: typeof lv; t0: number; dir: 1 | -1 }[] = [];
-    let lastRebuild = 0;
-    const retune = (now: number) => {
-      const cam = g.camera(), dist = cam.position.length();
-      const q = (dist - 100.35) / (D0 - 100.35); // perspective size depends on the distance to the surface, not to the centre
-      field.uScale.value = q;
-      if (now - lastRebuild < 140) return;
-      const j = Math.max(-16, Math.min(12, Math.round(4 * Math.log2(q))));
-      // how much of the globe is actually on screen: the corner ray of the view, or the horizon, whichever comes first
-      const half = Math.atan(Math.tan((cam.fov * Math.PI) / 360) * Math.sqrt(1 + cam.aspect * cam.aspect));
-      const sinB = (dist * Math.sin(half)) / 100.35;
-      const seen = sinB < 1 ? Math.asin(sinB) - half : Math.acos(100.35 / dist);
-      const cap = Math.min(Math.acos(Math.min(1, 100.35 / dist)), seen) + 0.3;
-      const full = cap > 1.4;
-      const centre = cam.position.clone().normalize();
-      if (lv.j === j && lv.full === full && (full || lv.centre.angleTo(centre) < 0.13)) return;
-      lastRebuild = now;
-      const next = field.makeLevel(j, STEP0 * 2 ** (j / 4), full, centre, cap);
-      next.mesh.material.opacity = 0; dotsGroup.add(next.mesh);
-      fading.push({ lv: next, t0: now, dir: 1 }, { lv, t0: now, dir: -1 });
-      lv = next; dirty = true; idle = false;
-    };
-    g.scene().add(dotsGroup, field.lines);
+    globe.current = g;
+    g.scene().add(field.dots, field.lines);
 
     const find = (k: string | null) => markers.find((m) => m.key === k) ?? null;
     const setArcs = (m: Marker | null) => {
@@ -364,7 +311,7 @@ export default function GlobeView({ pins, unplaced, base }: Props) {
         if (m === cmode) return;
         cmode = m; dirty = true; idle = false;
         if (m !== 'dots') loadTopo();
-        dotsGroup.visible = m === 'dots'; field.lines.visible = m === 'lines';
+        field.dots.visible = m === 'dots'; field.lines.visible = m === 'lines';
         const pov = g.pointOfView(); ripple(unit(pov.lat, pov.lng), 1, 1.5, 1.5, 0.12);
       },
     };
@@ -419,7 +366,7 @@ export default function GlobeView({ pins, unplaced, base }: Props) {
     host.addEventListener('pointermove', onMove); host.addEventListener('pointerdown', onDown); host.addEventListener('pointerup', onUp); host.addEventListener('pointerleave', onLeave);
 
     // one animation loop: stems rise, the globe lights up under the cursor and ripples, the sun moves
-    const SOFT = new Color('#fff0e2'), HOT = new Color('#ff6a1a'), tmp = new Color(), dotTmp = new Object3D();
+    const SOFT = new Color('#fff0e2'), HOT = new Color('#ff6a1a'), tmp = new Color();
     const easeBack = (x: number) => { const c1 = 1.5, c3 = c1 + 1; return 1 + c3 * (x - 1) ** 3 + c1 * (x - 1) ** 2; };
     // after ten quiet seconds the globe goes back to its opening view and starts turning again
     let lastAct = performance.now();
@@ -482,32 +429,24 @@ export default function GlobeView({ pins, unplaced, base }: Props) {
           (lgeo.getAttribute('color') as BufferAttribute).needsUpdate = true;
           idle = !busy; dirty = false;
         }
-      } else {
-        if (cmode === 'dots') retune(performance.now());
-        // cross-fade between density levels
-        for (let k = fading.length - 1; k >= 0; k--) {
-          const f = fading[k], x = Math.min(1, (performance.now() - f.t0) / 280);
-          (f.lv.mesh.material as MeshBasicMaterial).opacity = f.dir === 1 ? x : 1 - x;
-          if (x >= 1) { fading.splice(k, 1); if (f.dir === -1) { dotsGroup.remove(f.lv.mesh); (f.lv.mesh.material as MeshBasicMaterial).dispose(); f.lv.mesh.dispose(); } }
-        }
-        if (active || dirty || !idle) {
-          let busy = false;
-          const { n, ux, uy, uz, qx, qy, qz, qw, base, cur, cw, mesh } = lv, d = dotTmp;
-          for (let i = 0; i < n; i++) {
-            const [soft, hot] = active ? influence(ux[i], uy[i], uz[i]) : [0, 0];
-            cw[i] += (soft - cw[i]) * 0.3; cur[i] += (hot - cur[i]) * 0.5;
-            const s = cw[i], h = cur[i];
-            if (dirty || s > 0.01 || h > 0.01 || cw[i] !== 0 || cur[i] !== 0) {
-              if (s < 0.003) cw[i] = 0; if (h < 0.003) cur[i] = 0;
-              tmp.setRGB(base[i * 3], base[i * 3 + 1], base[i * 3 + 2]).lerp(SOFT, Math.min(1, s * 0.85)).lerp(HOT, Math.min(1, h));
-              mesh.setColorAt(i, tmp);
-              d.position.set(ux[i], uy[i], uz[i]).multiplyScalar(100.35 + Math.max(s * 0.5, h * 1.6)); d.quaternion.set(qx[i], qy[i], qz[i], qw[i]); d.scale.setScalar(1 + Math.max(s * 1.1, h * 1.5)); d.updateMatrix();
-              mesh.setMatrixAt(i, d.matrix); if (cw[i] !== 0 || cur[i] !== 0) busy = true;
-            }
+      } else if (active || dirty || !idle) {
+        let busy = false;
+        const { pts, base, cur, cw, d, dots } = field;
+        for (let i = 0; i < pts.length; i++) {
+          const u = pts[i].u;
+          const [soft, hot] = active ? influence(u.x, u.y, u.z) : [0, 0];
+          cw[i] += (soft - cw[i]) * 0.3; cur[i] += (hot - cur[i]) * 0.5;
+          const s = cw[i], h = cur[i];
+          if (dirty || s > 0.01 || h > 0.01 || cw[i] !== 0 || cur[i] !== 0) {
+            if (s < 0.003) cw[i] = 0; if (h < 0.003) cur[i] = 0;
+            tmp.copy(base[i]).lerp(SOFT, Math.min(1, s * 0.85)).lerp(HOT, Math.min(1, h));
+            dots.setColorAt(i, tmp);
+            d.position.copy(u).multiplyScalar(100.35 + Math.max(s * 0.5, h * 1.6)); d.quaternion.copy(pts[i].q); d.scale.setScalar(1 + Math.max(s * 1.1, h * 1.5)); d.updateMatrix();
+            dots.setMatrixAt(i, d.matrix); if (cw[i] !== 0 || cur[i] !== 0) busy = true;
           }
-          mesh.instanceMatrix.needsUpdate = true; if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
-          idle = !busy; dirty = false;
         }
+        dots.instanceMatrix.needsUpdate = true; if (dots.instanceColor) dots.instanceColor.needsUpdate = true;
+        idle = !busy; dirty = false;
       }
       raf = requestAnimationFrame(tick);
     };
