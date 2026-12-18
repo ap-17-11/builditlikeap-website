@@ -2,7 +2,7 @@
 title: "MaMeMaMe Stool"
 order: 160
 type: "Professional"
-category: "Computational Design"
+category: "Design Tech"
 year: "2024"
 credits: "Takashi Niwa Architects"
 role: "Design development, Grasshopper scripting, physical model, 3D printing, photoshoot"

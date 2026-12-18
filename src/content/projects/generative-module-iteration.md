@@ -2,7 +2,7 @@
 title: "Generative Module Iteration"
 order: 110
 type: "Academic"
-category: "Computational Design"
+category: "Design Tech"
 year: "2024"
 role: "Algorithm design, visualisation"
 location: "Kobe, Japan"

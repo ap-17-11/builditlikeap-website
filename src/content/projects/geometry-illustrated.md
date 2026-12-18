@@ -2,7 +2,7 @@
 title: "Geometry Illustrated"
 order: 140
 type: "Personal"
-category: "Computational Design"
+category: "Design Tech"
 year: "2024"
 credits: "S"
 role: "Illustration, layout"

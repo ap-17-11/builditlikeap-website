@@ -2,7 +2,7 @@
 title: "Shadow Puppets"
 order: 30
 type: "Academic"
-category: "Computational Design"
+category: "Design Tech"
 year: "2026"
 instructor: "Humbi Song"
 team: "Anantha Padmanabhan Vijayakumar Sangeetha, Jeongjoon Lee, Sejoon Park"

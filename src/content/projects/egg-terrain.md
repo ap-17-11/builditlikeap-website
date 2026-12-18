@@ -2,7 +2,7 @@
 title: "Egg Terrain"
 order: 70
 type: "Academic"
-category: "Computational Design"
+category: "Design Tech"
 year: "2025"
 instructor: "Daniel Tish"
 team: "Wen Yi Yvonne Li, Anantha Padmanabhan Vijayakumar Sangeetha"

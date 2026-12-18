@@ -4,7 +4,8 @@ draft: false
 order: 2
 type: "Academic"
 instructor: "Panagiotis Michalatos"
-category: "Architecture"
+team: "Anantha Padmanabhan Vijayakumar Sangeetha, Yejin Joe, Saiwen Xu"
+category: "Design Tech"
 year: "2026"
 subtitle: "Translating between circuits and cities with machines."
 location: "Cambridge, MA, USA"

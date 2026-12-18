@@ -2,7 +2,7 @@
 title: "Mushroom Stacking Stool"
 order: 170
 type: "Professional"
-category: "Computational Design"
+category: "Design Tech"
 year: "2024"
 team: "Anantha Padmanabhan Vijayakumar Sangeetha, Kyohei Takahashi, Takashi Niwa"
 credits: "Takashi Niwa Architects"

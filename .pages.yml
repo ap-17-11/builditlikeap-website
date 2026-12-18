@@ -26,7 +26,7 @@ content:
       - name: category
         label: Category
         type: select
-        options: { values: [Architecture, Computational Design, Research] }
+        options: { values: [Architecture, Design Tech, Research] }
       - name: year
         label: Year
         type: select

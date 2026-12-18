@@ -2,7 +2,7 @@
 title: "Soft Wood"
 order: 50
 type: "Academic"
-category: "Computational Design"
+category: "Design Tech"
 year: "2025"
 instructor: "Daniel Tish"
 team: "Betty Chen, Qingquan Sophia Chen, Anantha Padmanabhan Vijayakumar Sangeetha"

@@ -2,7 +2,7 @@
 title: "ArchiModel Lens Custom LoRA"
 order: 90
 type: "Personal"
-category: "Computational Design"
+category: "Design Tech"
 location: "Robina, Australia"
 year: "2025"
 cover: "/uploads/kECD0GpgYjObOcDhTM6Glavqo0.png"

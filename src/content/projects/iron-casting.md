@@ -2,7 +2,7 @@
 title: "Iron Casting"
 order: 190
 type: "Academic"
-category: "Computational Design"
+category: "Design Tech"
 year: "2023"
 role: "Mould design, casting, finishing"
 location: "Takaoka, Japan"
