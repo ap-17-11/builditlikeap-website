@@ -123,5 +123,10 @@
     "place": "Boston, MA",
     "lat": 42.36,
     "lng": -71.058
+  },
+  "Athens, Greece": {
+    "place": "Athens, Greece",
+    "lat": 37.9838,
+    "lng": 23.7275
   }
 }
