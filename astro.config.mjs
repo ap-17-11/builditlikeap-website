@@ -7,4 +7,6 @@ export default defineConfig({
   site: process.env.SITE_URL || 'https://www.builditlikeap.com',
   base: process.env.BASE_PATH || '/',
   integrations: [react()],
+  // the globe used to live at /globe; it is the Works page now
+  redirects: { '/globe': (process.env.BASE_PATH || '').replace(/\/$/, '') + '/works' },
 });
