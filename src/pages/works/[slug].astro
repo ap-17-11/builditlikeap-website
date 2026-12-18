@@ -123,6 +123,8 @@ const meta = [['Type', d.type], ['Instructor', d.instructor], ['Team', d.team], 
   .description :global(p) { margin: 0 0 1em; }
   .description :global(p:last-child) { margin-bottom: 0; }
   .description :global(img) { border-radius: 12px; }
+  .description :global(a) { color: var(--accent); text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; transition: opacity 0.18s ease; }
+  @media (hover: hover) and (pointer: fine) { .description :global(a:hover) { opacity: 0.75; } }
   .gallery { width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
   .gallery img { width: 100%; height: 150px; object-fit: cover; border-radius: 12px; }
   .gallery a { cursor: zoom-in; }
