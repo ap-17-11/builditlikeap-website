@@ -123,6 +123,11 @@ const meta = [['Type', d.type], ['Instructor', d.instructor], ['Team', d.team], 
   .description :global(p) { margin: 0 0 1em; }
   .description :global(p:last-child) { margin-bottom: 0; }
   .description :global(img) { border-radius: 12px; }
+  .description :global(h2) { margin: 2em 0 0.6em; font-size: 22px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.25em; }
+  .description :global(h2:first-child) { margin-top: 0; }
+  .description :global(p > img) { display: block; width: 100%; height: auto; margin: 1.4em 0 0.3em; }
+  /* square animations would be taller than the screen at full column width */
+  .description :global(p > img[width='720'][height='720']) { max-width: 600px; }
   .description :global(a) { color: var(--accent); text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; transition: opacity 0.18s ease; }
   @media (hover: hover) and (pointer: fine) { .description :global(a:hover) { opacity: 0.75; } }
   .gallery { width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
