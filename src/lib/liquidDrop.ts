@@ -99,8 +99,19 @@ export function createDrop(o: DropOptions) {
       // the path: a point whenever the head has moved a little
       const last = trail[trail.length - 1];
       if (live > 0.05 && (!last || Math.hypot(head.x - last.x, head.y - last.y) >= 2.2)) {
+        const d = last ? Math.hypot(head.x - last.x, head.y - last.y) : 0;
+        if (last && d > 10) {
+          // a quick move between two frames is drawn as a curve (Catmull-Rom through the last points), not a straight stroke
+          const p0 = trail[trail.length - 2] ?? last, p1 = last, p2 = { x: head.x, y: head.y }, p3 = { x: head.x + (head.x - last.x), y: head.y + (head.y - last.y) };
+          const steps = Math.min(24, Math.ceil(d / 9));
+          for (let s = 1; s < steps; s++) {
+            const u = s / steps, u2 = u * u, u3 = u2 * u;
+            const cr = (a: number, b: number, c: number, e: number) => 0.5 * (2 * b + (-a + c) * u + (2 * a - 5 * b + 4 * c - e) * u2 + (-a + 3 * b - 3 * c + e) * u3);
+            trail.push({ x: cr(p0.x, p1.x, p2.x, p3.x), y: cr(p0.y, p1.y, p2.y, p3.y), t: last.t + (now - last.t) * u });
+          }
+        }
         trail.push({ x: head.x, y: head.y, t: now });
-        if (trail.length > MAXS) trail.shift();
+        while (trail.length > MAXS) trail.shift();
       }
       while (trail.length && now - trail[0].t >= life) trail.shift();
 

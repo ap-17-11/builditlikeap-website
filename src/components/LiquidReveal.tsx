@@ -43,7 +43,9 @@ void main() {
   // outside the drop: a soft shadow on a light page, a faint glow on a dark one
   if (inside <= 0.0) {
     float fs = field(p - vec2(0.0, uGlowA < 0.0 ? 12.0 : 0.0)).x;
-    float sh = smoothstep(T * 0.2, T, fs) * abs(uGlowA);
+    // ink-like haze: the soft edge of the liquid frays into slow wisps instead of a clean halo
+    float wisp = 0.62 + 0.38 * sin(p.x * 0.021 + uTime * 0.7 + 2.2 * sin(p.y * 0.017 - uTime * 0.5)) * sin(p.y * 0.026 - uTime * 0.6 + 1.7 * sin(p.x * 0.013 + uTime * 0.4));
+    float sh = smoothstep(T * 0.06, T, fs * (0.8 + 0.2 * wisp)) * abs(uGlowA) * (uGlowA < 0.0 ? 1.0 : 0.6 + 0.8 * wisp);
     o = vec4(uGlow * sh, sh);
     return;
   }
@@ -53,7 +55,9 @@ void main() {
   // the glass: flat in the middle, curving over at the edge
   vec3 N = normalize(vec3(-F.yz * 40.0, 1.0));
   float edge = 1.0 - smoothstep(0.0, 0.55, f - T);
-  vec2 bend = N.xy * 64.0;
+  // the letters puff up inside the liquid, as if the glass were a swollen lens: magnified toward the middle of
+  // the drop, then pinched back by a thin refraction at the very rim
+  vec2 bend = -N.xy * 30.0 + N.xy * 64.0 * smoothstep(0.55, 1.0, edge) * 1.4;
   vec3 col;
   col.r = ink(p + bend * 0.92); col.g = ink(p + bend); col.b = ink(p + bend * 1.08);
   vec3 inkCol = uInk;
