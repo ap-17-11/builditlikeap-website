@@ -101,8 +101,12 @@ export default function WaterReveal() {
       gctx.drawImage(mask, 0, 0, w, h);
       ctx.clearRect(0, 0, w, h);
       ctx.drawImage(grey, 0, 0, w, h);
-      raf = requestAnimationFrame(render);
+      if (onScreen) raf = requestAnimationFrame(render); else raf = 0;
     };
+    // on the one-page flow this sits at the top, so it rests while it is scrolled out of sight
+    let onScreen = true;
+    const io = new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; if (onScreen && !raf) raf = requestAnimationFrame(render); });
+    io.observe(el);
     raf = requestAnimationFrame(render);
 
     return () => {
@@ -110,6 +114,7 @@ export default function WaterReveal() {
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerdown', onMove);
       el.removeEventListener('pointerleave', onLeave);
+      io.disconnect();
       cancelAnimationFrame(raf);
     };
   }, []);

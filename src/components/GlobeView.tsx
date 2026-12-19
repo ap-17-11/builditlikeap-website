@@ -373,6 +373,11 @@ export default function GlobeView({ pins, unplaced, base }: Props) {
     let lastAct = performance.now();
     const act = () => { lastAct = performance.now(); };
     const root = wrap.current!;
+    // the page keeps the wheel: scrolling over the globe moves on to the next section, zoom is Ctrl/⌘ + scroll or pinch
+    const keepWheel = (e: WheelEvent) => { if (!e.ctrlKey && !e.metaKey && !(e.target as Element).closest('.gcard')) e.stopPropagation(); };
+    root.addEventListener('wheel', keepWheel, { capture: true });
+    // one finger scrolls the page vertically and turns the globe sideways; two fingers still pinch to zoom
+    g.renderer().domElement.style.touchAction = 'pan-y';
     ['pointermove', 'pointerdown', 'wheel', 'keydown', 'touchstart'].forEach((ev) => root.addEventListener(ev, act, { passive: true }));
     const settle = () => {
       touched.current = false; setHint(true);
@@ -449,8 +454,15 @@ export default function GlobeView({ pins, unplaced, base }: Props) {
         dots.instanceMatrix.needsUpdate = true; if (dots.instanceColor) dots.instanceColor.needsUpdate = true;
         idle = !busy; dirty = false;
       }
-      raf = requestAnimationFrame(tick);
+      if (onScreen) raf = requestAnimationFrame(tick); else raf = 0;
     };
+    // the globe is one section of the page: it rests while scrolled out of sight
+    let onScreen = true;
+    const io = new IntersectionObserver(([e]) => {
+      onScreen = e.isIntersecting;
+      if (onScreen) { g.resumeAnimation(); if (!raf) raf = requestAnimationFrame(tick); } else g.pauseAnimation();
+    });
+    io.observe(root);
     raf = requestAnimationFrame(tick);
     // an opening ripple out of the first country
     const intro = window.setTimeout(() => { const m = countryMarkers[0]; if (m && !touched.current) ripple(unit(m.lat, m.lng), 1, 0.9, 2.4, 0.12); }, 1600);
@@ -458,7 +470,8 @@ export default function GlobeView({ pins, unplaced, base }: Props) {
     c.addEventListener('start', () => { stop(); setOpen((o) => (o && !o.pinned ? null : o)); });
     return () => {
       ['pointermove', 'pointerdown', 'wheel', 'keydown', 'touchstart'].forEach((ev) => root.removeEventListener(ev, act));
-      cancelAnimationFrame(raf); window.clearTimeout(intro); ro.disconnect(); cancel();
+      root.removeEventListener('wheel', keepWheel, { capture: true });
+      io.disconnect(); cancelAnimationFrame(raf); window.clearTimeout(intro); ro.disconnect(); cancel();
       host.removeEventListener('pointermove', onMove); host.removeEventListener('pointerdown', onDown); host.removeEventListener('pointerup', onUp); host.removeEventListener('pointerleave', onLeave);
       g._destructor?.(); host.innerHTML = '';
     };
@@ -528,7 +541,7 @@ export default function GlobeView({ pins, unplaced, base }: Props) {
           </div>
         </div>
       </div>
-      <div className={`globe__hint${hint ? '' : ' is-gone'}`}>Drag to rotate &nbsp;·&nbsp; Scroll to zoom</div>
+      <div className={`globe__hint${hint ? '' : ' is-gone'}`}>Drag to rotate &nbsp;·&nbsp; Ctrl + scroll to zoom</div>
       <div className="globe__stats">
         <span><b>{total}</b> projects</span>
         <span><b>{pins.length}</b> places</span>

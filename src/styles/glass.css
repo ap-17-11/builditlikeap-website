@@ -12,7 +12,7 @@
 [data-theme='dark'] {
   --glass-tint: rgba(255, 255, 255, 0.075); --glass-hover: rgba(255, 255, 255, 0.14);
   --glass-top: rgba(255, 255, 255, 0.2); --glass-rim: rgba(255, 255, 255, 0.36); --glass-rim-low: rgba(255, 255, 255, 0.1); --glass-drop: rgba(0, 0, 0, 0.55);
-  --sel-bg: rgba(255, 130, 38, 0.9); --sel-fg: #16110d; --sel-rim: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 4px 14px -4px rgba(255, 110, 20, 0.45);
+  --sel-bg: rgba(255, 130, 38, 0.9); --sel-fg: #16110d; --sel-rim: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 4px 14px -6px rgba(0, 0, 0, 0.5);
 }
 [data-theme='light'] {
   --glass-tint: rgba(255, 255, 255, 0.5); --glass-hover: rgba(255, 92, 0, 0.12);

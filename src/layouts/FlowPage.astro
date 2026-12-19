@@ -1,0 +1,50 @@
+---
+/**
+ * One continuous page: Home, About, Works and Contact scroll into each other.
+ * /, /about, /works and /contact all render this same page and open at their own section;
+ * the address bar follows the section you are in (see scripts/flow.ts).
+ */
+import Base from './Base.astro';
+import HomeSection from '../components/sections/HomeSection.astro';
+import AboutSection from '../components/sections/AboutSection.astro';
+import WorksSection from '../components/sections/WorksSection.astro';
+import ContactSection from '../components/sections/ContactSection.astro';
+import { url } from '../lib/url';
+
+interface Props { start: 'home' | 'about' | 'works' | 'contact' }
+const { start } = Astro.props;
+const titles = { home: 'Home', about: 'About', works: 'Works', contact: 'Contact' } as const;
+const themes = { home: 'orange', about: 'orange', works: 'dark', contact: 'orange' } as const;
+const paths = { home: '/', about: '/about', works: '/works', contact: '/contact' } as const;
+---
+<Base title={titles[start]} theme={themes[start]} flow>
+  <div class="flow-fallback" aria-hidden="true"></div>
+  <div class="flow" data-start={start}>
+    <div class="fsec" id="home" data-flow="home" data-theme="orange" data-title="Home" data-path={url('/')}><HomeSection /></div>
+    <div class="fsec" id="about" data-flow="about" data-theme="orange" data-title="About" data-path={url('/about')}><AboutSection /></div>
+    <div class="fsec" id="works" data-flow="works" data-theme="dark" data-title="Works" data-path={url('/works')}><WorksSection /></div>
+    <div class="fsec" id="contact" data-flow="contact" data-theme="orange" data-title="Contact" data-path={url('/contact')}><ContactSection /></div>
+  </div>
+  <!-- open at this page's own section before the first paint -->
+  <script is:inline define:vars={{ start }}>
+    try { history.scrollRestoration = 'manual'; } catch (e) {}
+    var el = document.getElementById(start);
+    if (el && start !== 'home') window.scrollTo(0, el.offsetTop);
+  </script>
+</Base>
+<style is:global>
+  .page--flow { padding: 0; }
+  .page--flow > main { align-items: stretch; }
+  .flow { width: 100%; --gh: max(100svh, 640px); }
+  /* the same colour edge in two flat colours, for the moments before the gradient has loaded or where WebGL is missing */
+  .flow-fallback { position: fixed; inset: 0; z-index: -1; pointer-events: none; background: #100d0b; -webkit-mask-image: linear-gradient(rgba(0,0,0,0), rgba(0,0,0,0)); mask-image: linear-gradient(rgba(0,0,0,0), rgba(0,0,0,0)); }
+  html.has-shader .flow-fallback { display: none; }
+  html:has(.flow) { background: #ff5c00; }
+  html:has(.flow) body::before { content: ''; position: fixed; inset: 0; z-index: -1; background: linear-gradient(160deg, #ff8a2c 0%, #ff5c00 55%, #ee5000 100%); pointer-events: none; }
+  .fsec { position: relative; width: 100%; display: flex; flex-direction: column; align-items: center; color: var(--text); }
+  .fsec[data-flow='home'] { min-height: 100svh; }
+  .fsec[data-flow='about'] { min-height: 100svh; padding-bottom: 20svh; }
+  .fsec[data-flow='works'] { height: calc(var(--gh) + 20svh); }
+  .fsec[data-flow='contact'] { min-height: 100svh; }
+  .page--flow .footer { width: 100%; margin: 0; }
+</style>

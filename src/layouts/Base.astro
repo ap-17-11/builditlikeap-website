@@ -8,8 +8,8 @@ import { url } from '../lib/url';
 import { img } from '../lib/images';
 import site from '../config/site.json';
 
-interface Props { title?: string; description?: string; image?: string; theme?: 'orange' | 'dark' | 'light' }
-const { title, description = site.description, image = site.socialImage, theme = 'orange' } = Astro.props;
+interface Props { title?: string; description?: string; image?: string; theme?: 'orange' | 'dark' | 'light'; flow?: boolean }
+const { title, description = site.description, image = site.socialImage, theme = 'orange', flow = false } = Astro.props;
 const path = Astro.url.pathname.replace(import.meta.env.BASE_URL.replace(/\/$/, ''), '').replace(/\/$/, '') || '/';
 const nav = [['Home', '/'], ['About', '/about'], ['Works', '/works'], ['Contact', '/contact']];
 const icon = await img(site.favicon, 180);
@@ -31,8 +31,8 @@ const social = image ? new URL(await img(image, 1200), Astro.site).href : '';
     {icon && <link rel="apple-touch-icon" href={icon} />}
   </head>
   <body>
-    <GradientBackground client:only="react" theme={theme} />
-    <div class="page">
+    <GradientBackground client:only="react" theme={theme} flow={flow} />
+    <div class={flow ? 'page page--flow' : 'page'}>
       <nav class="nav">
         <a class="nav__name" href={url('/')}>AP</a>
         <div class="nav__links">
@@ -47,5 +47,6 @@ const social = image ? new URL(await img(image, 1200), Astro.site).href : '';
     </div>
     <CustomCursor client:idle />
       <script>import '../scripts/glass';</script>
+    {flow && <script>import '../scripts/flow';</script>}
   </body>
 </html>
