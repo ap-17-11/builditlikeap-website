@@ -69,13 +69,13 @@ export default function CurrencyCard({ item, index, touch, wide, open, onToggle 
         <div style={{ display: 'flex', flexDirection: 'column', gap: touch ? 2 : 3, padding: touch ? '8px 11px 10px' : '11px 13px 12px' }}>
           <span style={{ fontSize: touch ? 13 : 15, fontWeight: 600, letterSpacing: '-0.01em', lineHeight: 1.22, ...ellipsis }}>{item.country}</span>
           {/* as before, the narrow layout shows the country only */}
-          <span style={{ fontSize: touch ? 10 : 12, letterSpacing: '0.04em', textTransform: 'uppercase', color: MUTED, ...ellipsis }}>{wide ? item.denomination : ''}</span>
+          <span style={{ fontSize: touch ? 11 : 12, letterSpacing: '0.04em', textTransform: 'uppercase', color: MUTED, ...ellipsis }}>{wide ? item.denomination : ''}</span>
         </div>
         <div style={{ maxHeight: active ? (touch ? 60 : 68) : 0, opacity: active ? 1 : 0, overflow: 'hidden', transition: 'max-height 0.5s cubic-bezier(0.22,1,0.36,1), opacity 0.35s ease' }}>
           <div style={{ borderTop: `1px solid ${HAIRLINE}`, padding: touch ? '10px 11px 12px' : '12px 13px 14px', display: 'flex', flexDirection: 'column', gap: 5 }}>
             {rows.map(([label, value]) => (
               <div key={label} style={{ display: 'grid', gridTemplateColumns: touch ? '70px 1fr' : '84px 1fr', columnGap: 10, fontSize: touch ? 11 : 10.5 }}>
-                <span style={{ color: MUTED, textTransform: 'uppercase', letterSpacing: '0.05em', fontSize: touch ? 9.5 : 9 }}>{label}</span>
+                <span style={{ color: MUTED, textTransform: 'uppercase', letterSpacing: '0.05em', fontSize: 11 }}>{label}</span>
                 <span style={{ color: TEXT }}>{value}</span>
               </div>
             ))}

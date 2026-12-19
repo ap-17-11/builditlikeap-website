@@ -1,6 +1,7 @@
 ---
 import '@fontsource-variable/space-grotesk';
 import '../styles/global.css';
+import '../styles/glass.css';
 import CustomCursor from '../components/CustomCursor';
 import { url } from '../lib/url';
 import { img } from '../lib/images';
@@ -43,5 +44,6 @@ const social = image ? new URL(await img(image, 1200), Astro.site).href : '';
       <footer class="footer">© 2026 by Anantha Padmanabhan</footer>
     </div>
     <CustomCursor client:idle />
+      <script>import '../scripts/glass';</script>
   </body>
 </html>
