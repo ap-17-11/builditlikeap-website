@@ -3,7 +3,7 @@
 :root {
   --glass-tint: rgba(255, 255, 255, 0.12); --glass-hover: rgba(255, 255, 255, 0.2);
   --glass-top: rgba(255, 255, 255, 0.34); --glass-rim: rgba(255, 255, 255, 0.55); --glass-rim-low: rgba(255, 255, 255, 0.16); --glass-drop: rgba(40, 12, 0, 0.22);
-  --sel-bg: rgba(255, 92, 0, 0.88); --sel-fg: #16110d; --sel-rim: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 4px 12px -4px rgba(120, 30, 0, 0.35);
+  --sel-bg: rgba(255, 92, 0, 0.88); --sel-fg: #16110d; --sel-rim: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 4px 12px -6px rgba(0, 0, 0, 0.3);
 }
 [data-theme='orange'] {
   --glass-tint: rgba(255, 255, 255, 0.16); --glass-hover: rgba(255, 255, 255, 0.28); --glass-drop: rgba(120, 32, 0, 0.32);
