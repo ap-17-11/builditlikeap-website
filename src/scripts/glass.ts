@@ -64,7 +64,7 @@ function update(el: HTMLElement) {
   if (w < 8 || h < 8) return;
   if (prev.w === w && prev.h === h) return;
   prev.w = w; prev.h = h;
-  const r = radiusOf(el, w, h), bezel = Math.max(6, Math.min(Math.min(w, h) / 2, 22));
+  const r = radiusOf(el, w, h), bezel = Math.max(6, Math.min(Math.min(w, h) * 0.34, 20));
   const NS = 'http://www.w3.org/2000/svg';
   const defs = host().querySelector('defs')!;
   defs.querySelector('#' + prev.id)?.remove();
@@ -76,7 +76,7 @@ function update(el: HTMLElement) {
   fi.setAttribute('href', displacementMap(w, h, r, bezel)); fi.setAttribute('x', '0'); fi.setAttribute('y', '0');
   fi.setAttribute('width', String(w)); fi.setAttribute('height', String(h)); fi.setAttribute('result', 'map');
   const dm = document.createElementNS(NS, 'feDisplacementMap');
-  dm.setAttribute('in', 'SourceGraphic'); dm.setAttribute('in2', 'map'); dm.setAttribute('scale', String(Math.round(bezel * 3.2)));
+  dm.setAttribute('in', 'SourceGraphic'); dm.setAttribute('in2', 'map'); dm.setAttribute('scale', String(Math.round(bezel * 2.9)));
   dm.setAttribute('xChannelSelector', 'R'); dm.setAttribute('yChannelSelector', 'G');
   f.append(fi, dm); defs.appendChild(f);
   el.style.setProperty('--glass-bf', `url(#${prev.id}) blur(${h > 120 ? 8 : 2}px) saturate(1.7) brightness(1.05)`);
@@ -107,3 +107,18 @@ function schedule() { if (!queued) { queued = true; requestAnimationFrame(scan);
 
 scan();
 new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true });
+
+
+// the light on the glass follows the pointer: a soft highlight that moves across the surface under it
+if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+  let target: HTMLElement | null = null;
+  addEventListener('pointermove', (e) => {
+    const el = (e.target as Element | null)?.closest?.<HTMLElement>('.glass') ?? null;
+    if (target && target !== el) { target.style.removeProperty('--hx'); target.style.removeProperty('--hy'); }
+    target = el;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    el.style.setProperty('--hx', `${e.clientX - r.left}px`);
+    el.style.setProperty('--hy', `${e.clientY - r.top}px`);
+  }, { passive: true });
+}
