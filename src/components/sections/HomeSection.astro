@@ -8,12 +8,13 @@ import { url } from '../../lib/url';
     <div class="hero__content">
       <div></div>
       <div class="hero__title">
-        <h1>Hi, i’m Anantha</h1>
-        <p class="hero__note">yes, orange is my favourite colour</p>
+        <h1>Anantha</h1>
       </div>
       <div class="hero__bottom"><ScrollHint target="About" href={url('/about')} /></div>
     </div>
   </section>
+<!-- ?caps shows the name in capitals, to compare the two -->
+<script is:inline>if (/[?&]caps\b/.test(location.search)) document.querySelector('.hero').classList.add('hero--caps');</script>
 <style>
   .hero { position: relative; width: 100%; height: 100vh; height: 100svh; min-height: 560px; overflow: clip; display: flex; flex-direction: column; justify-content: flex-end; }
   .hero__water { position: absolute; inset: 0; }
@@ -22,14 +23,16 @@ import { url } from '../../lib/url';
   .hero.has-liquid .hero__water { z-index: 11; pointer-events: none; }
   .hero__content { position: relative; z-index: 10; height: 100%; display: flex; flex-direction: column; justify-content: space-between; padding: 92px 14px 36px; pointer-events: none; }
   .hero__bottom { pointer-events: auto; }
-  .hero__title { display: flex; flex-direction: column; align-items: center; gap: 14px; }
-  .hero__note { font-size: 15px; font-weight: 500; letter-spacing: 0.01em; text-align: center; color: var(--ink); }
-  h1 { font-size: 52px; font-weight: 700; letter-spacing: -0.03em; line-height: 1em; text-align: center; color: var(--ink); }
+  .hero__title { display: flex; flex-direction: column; align-items: center; }
+  h1 { font-size: clamp(64px, 20vw, 300px); font-weight: 700; letter-spacing: -0.04em; line-height: 0.95em; text-align: center; color: var(--ink); }
+  .hero--caps h1 { font-size: clamp(54px, 16.5vw, 250px); letter-spacing: -0.03em; text-transform: uppercase; }
   @media (min-width: 1200px) {
     .hero { min-height: 0; }
     .hero__content { padding: 120px 8px 44px; }
-    h1 { font-size: 150px; }
-    .hero__note { font-size: 20px; }
-    .hero__title { gap: 18px; }
   }
+  /* the page opens once: the name rises into place, then the button */
+  h1 { animation: hero-in 0.8s cubic-bezier(0.23, 1, 0.32, 1) 0.05s both; }
+  .hero__bottom { animation: hero-in 0.6s cubic-bezier(0.23, 1, 0.32, 1) 0.28s both; }
+  @keyframes hero-in { from { opacity: 0; transform: translateY(18px); filter: blur(8px); } to { opacity: 1; transform: none; filter: blur(0); } }
+  @media (prefers-reduced-motion: reduce) { h1, .hero__bottom { animation: hero-in-soft 0.4s ease-out both; } @keyframes hero-in-soft { from { opacity: 0; } to { opacity: 1; } } }
 </style>

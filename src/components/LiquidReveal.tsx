@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import WaterReveal from './WaterReveal';
+import { FIELD_GLSL, MAXS, createDrop } from '../lib/liquidDrop';
 
 /**
  * A drop of liquid glass that follows the cursor over the home page.
@@ -9,7 +10,6 @@ import WaterReveal from './WaterReveal';
  * edge, with a bright rim, a specular highlight and a little colour fringing. Everything outside the liquid is
  * the plain page. If WebGL 2 is missing, the earlier watercolour reveal is used instead.
  */
-const MAXP = 56;
 const VERT = `#version 300 es
 void main() { vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2); gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0); }`;
 const FRAG = `#version 300 es
@@ -19,39 +19,36 @@ uniform vec2 uCss;
 uniform float uDpr;
 uniform float uTime;
 uniform int uN;
-uniform vec3 uP[${MAXP}];
+uniform vec3 uS[${MAXS}];
+uniform vec3 uE[${MAXS}];
 uniform sampler2D uText;
+uniform vec3 uA;
+uniform vec3 uB;
+uniform vec3 uInk;
+uniform vec3 uGlow;
+uniform float uGlowA;
 out vec4 o;
 
-const float T = 0.38;
-// the surface: every drop adds a soft bump; where the sum passes T there is liquid
-vec3 field(vec2 p) {
-  float f = 0.0; vec2 g = vec2(0.0);
-  for (int i = 0; i < ${MAXP}; i++) {
-    if (i >= uN) break;
-    vec2 d = p - uP[i].xy;
-    float R = uP[i].z * 1.9;
-    float q = dot(d, d) / (R * R);
-    if (q < 1.0) { float t = 1.0 - q; f += t * t * t; g += -6.0 * t * t * d / (R * R); }
-  }
-  return vec3(f, g);
-}
+${FIELD_GLSL}
 float ink(vec2 p) { return texture(uText, p / uCss).a; }
 
 void main() {
   vec2 p = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y) / uDpr;
   vec3 F = field(p);
   // a slow ripple on the edge keeps the liquid alive
-  float f = F.x + 0.028 * sin(p.x * 0.05 + uTime * 1.6 + p.y * 0.02) * sin(p.y * 0.045 - uTime * 1.25);
+  float f = F.x + 0.012 * sin(p.x * 0.05 + uTime * 1.6 + p.y * 0.02) * sin(p.y * 0.045 - uTime * 1.25);
   float aa = max(fwidth(f), 1e-4);
   float inside = smoothstep(T - aa, T + aa, f);
 
-  // a soft shadow cast below the drop, so it sits on the page
-  float fs = field(p - vec2(0.0, 12.0)).x;
-  float sh = smoothstep(T * 0.2, T, fs) * 0.2 * (1.0 - inside);
-  vec3 shadow = vec3(0.27, 0.08, 0.0);
-
-  if (inside <= 0.0) { o = vec4(shadow * sh, sh); return; }
+  // outside the drop: a soft shadow on a light page, a faint glow on a dark one
+  if (inside <= 0.0) {
+    float fs = field(p - vec2(0.0, uGlowA < 0.0 ? 12.0 : 0.0)).x;
+    float sh = smoothstep(T * 0.2, T, fs) * abs(uGlowA);
+    o = vec4(uGlow * sh, sh);
+    return;
+  }
+  float sh = 0.0;
+  vec3 shadow = uGlow;
 
   // the glass: flat in the middle, curving over at the edge
   vec3 N = normalize(vec3(-F.yz * 40.0, 1.0));
@@ -59,9 +56,9 @@ void main() {
   vec2 bend = N.xy * 64.0;
   vec3 col;
   col.r = ink(p + bend * 0.92); col.g = ink(p + bend); col.b = ink(p + bend * 1.08);
-  vec3 inkCol = vec3(0.086, 0.067, 0.051);
+  vec3 inkCol = uInk;
 
-  vec3 cA = vec3(1.0, 0.90, 0.76), cB = vec3(1.0, 0.72, 0.42);
+  vec3 cA = uA, cB = uB;
   float k = clamp(0.5 + N.x * 0.7 - N.y * 0.5 + 0.12 * sin(uTime * 0.8 + p.x * 0.01), 0.0, 1.0);
   vec3 body = mix(cB, cA, k);
   vec3 Lh = normalize(vec3(-0.45, -0.65, 0.62));
@@ -82,8 +79,6 @@ void main() {
   float a = inside + sh * (1.0 - inside);
   o = vec4(lit * inside + shadow * sh * (1.0 - inside), a);
 }`;
-
-interface Pt { x: number; y: number; r: number; born: number; life: number }
 
 function Liquid({ onFail }: { onFail: () => void }) {
   const host = useRef<HTMLDivElement>(null);
@@ -106,8 +101,17 @@ function Liquid({ onFail }: { onFail: () => void }) {
     if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { onFail(); return; }
     gl.useProgram(prog);
     const U = (n: string) => gl.getUniformLocation(prog, n);
-    const uRes = U('uRes'), uCss = U('uCss'), uDpr = U('uDpr'), uTime = U('uTime'), uN = U('uN'), uP = U('uP');
+    const uRes = U('uRes'), uCss = U('uCss'), uDpr = U('uDpr'), uTime = U('uTime'), uN = U('uN'), uS = U('uS'), uE = U('uE');
     gl.uniform1i(U('uText'), 0);
+    // on an orange page the drop is pale glass with dark ink; on a black page it is orange glass with dark ink
+    const dark = sheet?.getAttribute('data-theme') === 'dark';
+    if (dark) {
+      gl.uniform3f(U('uA'), 1.0, 0.56, 0.2); gl.uniform3f(U('uB'), 1.0, 0.33, 0.0); gl.uniform3f(U('uInk'), 0.06, 0.04, 0.03);
+      gl.uniform3f(U('uGlow'), 1.0, 0.34, 0.0); gl.uniform1f(U('uGlowA'), 0.3);
+    } else {
+      gl.uniform3f(U('uA'), 1.0, 0.9, 0.76); gl.uniform3f(U('uB'), 1.0, 0.72, 0.42); gl.uniform3f(U('uInk'), 0.086, 0.067, 0.051);
+      gl.uniform3f(U('uGlow'), 0.27, 0.08, 0.0); gl.uniform1f(U('uGlowA'), -0.2);
+    }
     const tex = gl.createTexture()!;
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, tex);
@@ -129,8 +133,9 @@ function Liquid({ onFail }: { onFail: () => void }) {
       tctx.clearRect(0, 0, w, h);
       tctx.fillStyle = '#fff';
       tctx.textBaseline = 'alphabetic';
-      hero?.querySelectorAll<HTMLElement>('.hero__title h1, .hero__title p').forEach((node) => {
+      hero?.querySelectorAll<HTMLElement>('.hero__title h1').forEach((node) => {
         const cs = getComputedStyle(node);
+        const upper = cs.textTransform === 'uppercase';
         tctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
         if ('letterSpacing' in tctx) (tctx as unknown as { letterSpacing: string }).letterSpacing = cs.letterSpacing === 'normal' ? '0px' : cs.letterSpacing;
         const m = tctx.measureText('Hg');
@@ -142,7 +147,7 @@ function Liquid({ onFail }: { onFail: () => void }) {
             const r = document.createRange();
             r.setStart(t, mm.index); r.setEnd(t, mm.index + mm[0].length);
             const b = r.getBoundingClientRect();
-            tctx.fillText(mm[0], b.left - hr.left, b.top - hr.top + asc);
+            tctx.fillText(upper ? mm[0].toUpperCase() : mm[0], b.left - hr.left, b.top - hr.top + asc);
           }
         }
       });
@@ -165,73 +170,28 @@ function Liquid({ onFail }: { onFail: () => void }) {
     };
 
     // --- the drop ---
-    const trail: Pt[] = [];
-    const tgt = { x: 0, y: 0 }, head = { x: 0, y: 0 }, last = { x: -999, y: -999 };
-    let live = 0, speed = 0, lastMove = -1e9, auto = -1, raf = 0, prev = 0;
-    const buf = new Float32Array(MAXP * 3);
-    const baseR = () => 78 * scale;
-    const ease = (x: number) => x * x * (3 - 2 * x);
-
+    let raf = 0;
+    const drop = createDrop({ host: el, size: () => ({ w, h, scale }), radius: 84, life: 1500, reduce, wake: () => wake() });
     const wake = () => { if (!raf && onScreen) raf = requestAnimationFrame(tick); };
-    const aim = (x: number, y: number, now: number) => {
-      if (now - lastMove > 1500) { head.x = x; head.y = y; last.x = x; last.y = y; }
-      tgt.x = x; tgt.y = y; lastMove = now; wake();
-    };
-    const onMove = (e: PointerEvent) => {
-      const r = el.getBoundingClientRect();
-      const x = e.clientX - r.left, y = e.clientY - r.top;
-      if (x < -40 || y < -40 || x > r.width + 40 || y > r.height + 40) return;
-      auto = -1;
-      aim(x, y, performance.now());
-    };
-    addEventListener('pointermove', onMove, { passive: true });
-    addEventListener('pointerdown', onMove, { passive: true });
 
     function tick(now: number) {
       raf = 0;
-      const dt = Math.min(0.05, prev ? (now - prev) / 1000 : 0.016); prev = now;
-
-      // an opening sweep across the headline, so there is something to see before the first touch
-      if (auto >= 0) {
-        const u = (now - auto) / 2600;
-        if (u >= 1) auto = -1;
-        else { const e = ease(u); aim(w * (0.16 + 0.68 * e), h * 0.47 + Math.sin(u * Math.PI * 2.4) * h * 0.06, now); }
-      }
-
-      const k = 1 - Math.exp(-dt * 13);
-      const px = head.x, py = head.y;
-      head.x += (tgt.x - head.x) * k; head.y += (tgt.y - head.y) * k;
-      speed += (Math.hypot(head.x - px, head.y - py) / Math.max(dt, 0.001) - speed) * 0.2;
-      const moving = now - lastMove < 1100;
-      live = moving ? Math.min(1, live + dt * 7) : Math.max(0, live - dt * 1.7);
-
-      if (live > 0.3 && Math.hypot(head.x - last.x, head.y - last.y) >= 11 * scale) {
-        trail.push({ x: head.x, y: head.y, r: baseR() * 0.8, born: now, life: reduce ? 700 : 1500 });
-        last.x = head.x; last.y = head.y;
-        if (trail.length > MAXP - 1) trail.shift();
-      }
-      let n = 0;
-      for (let i = trail.length - 1; i >= 0; i--) {
-        const t = trail[i], age = (now - t.born) / t.life;
-        if (age >= 1) { trail.splice(i, 1); continue; }
-      }
-      for (const t of trail) {
-        const r = t.r * Math.pow(1 - (now - t.born) / t.life, 0.75);
-        if (r < 3) continue;
-        buf[n * 3] = t.x; buf[n * 3 + 1] = t.y; buf[n * 3 + 2] = r; n++;
-      }
-      const hr = baseR() * (1 + Math.min(speed * 0.00028, 0.3)) * (0.97 + 0.03 * Math.sin(now * 0.006)) * ease(live);
-      if (hr > 3 && n < MAXP) { buf[n * 3] = head.x; buf[n * 3 + 1] = head.y; buf[n * 3 + 2] = hr; n++; }
-
+      const n = drop.step(now);
+      gl.disable(gl.SCISSOR_TEST);
       gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT);
       if (n > 0) {
+        // only the pixels near the liquid are drawn
+        const b = drop.box;
+        gl.enable(gl.SCISSOR_TEST);
+        gl.scissor(Math.floor(b.x0 * dpr), Math.floor(cv.height - b.y1 * dpr), Math.ceil((b.x1 - b.x0) * dpr), Math.ceil((b.y1 - b.y0) * dpr));
         gl.uniform1i(uN, n);
-        gl.uniform3fv(uP, buf);
+        gl.uniform3fv(uS, drop.S);
+        gl.uniform3fv(uE, drop.E);
         gl.uniform1f(uTime, now / 1000);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
         if (onScreen) raf = requestAnimationFrame(tick);
-      } else { prev = 0; }
+      }
     }
 
     // rests while it is scrolled out of sight or covered by the next sheet
@@ -247,11 +207,14 @@ function Liquid({ onFail }: { onFail: () => void }) {
     const ro = new ResizeObserver(resize);
     ro.observe(el);
     document.fonts?.ready.then(drawText);
-    const intro = reduce ? 0 : window.setTimeout(() => { if (lastMove < 0 || performance.now() - lastMove > 1e8) auto = performance.now(); wake(); }, 700);
+    // the headline rises into place as the page opens; draw it again once it has landed
+    const settleText = window.setTimeout(drawText, 1000);
+    // an opening sweep across the name, so there is something to see before the first touch
+    const intro = reduce ? 0 : window.setTimeout(() => drop.startSweep(2600, (u, W, H) => [W * (0.14 + 0.72 * u), H * (0.5 - 0.05 * Math.sin(u * Math.PI * 2))]), 1000);
 
     return () => {
-      clearTimeout(intro); cancelAnimationFrame(raf);
-      removeEventListener('pointermove', onMove); removeEventListener('pointerdown', onMove);
+      clearTimeout(intro); clearTimeout(settleText); cancelAnimationFrame(raf);
+      drop.destroy();
       io.disconnect(); ro.disconnect(); sheet?.removeEventListener('flowcover', onCover);
       hero?.classList.remove('has-liquid');
       gl.getExtension('WEBGL_lose_context')?.loseContext();

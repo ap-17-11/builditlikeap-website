@@ -56,7 +56,7 @@ a { color: inherit; }
 .nav::before {
   content: ''; position: absolute; left: 0; right: 0; top: 0; bottom: -18px; z-index: -1; pointer-events: none;
   -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
-  -webkit-mask-image: linear-gradient(to bottom, #000 45%, transparent); mask-image: linear-gradient(to bottom, #000 45%, transparent);
+  -webkit-mask-image: linear-gradient(to bottom, #000 40%, rgba(0,0,0,0.74) 52%, rgba(0,0,0,0.42) 66%, rgba(0,0,0,0.16) 82%, transparent); mask-image: linear-gradient(to bottom, #000 40%, rgba(0,0,0,0.74) 52%, rgba(0,0,0,0.42) 66%, rgba(0,0,0,0.16) 82%, transparent);
 }
 .nav__name, .nav__search { display: none; }
 .nav__links { display: flex; align-items: center; gap: 36px; } /* wider than two pill paddings (2 x 14px), so a highlighted pill never touches its neighbour */
@@ -64,9 +64,12 @@ a { color: inherit; }
   font-size: 11px; font-weight: 500; letter-spacing: 0.6px; line-height: 1.2em;
   text-transform: uppercase; text-decoration: none;
   padding: 6px 14px; margin: -6px -14px; border-radius: 100px;
-  transition: color 0.25s ease-in-out, background-color 0.25s ease-in-out;
+  transition: color 0.2s cubic-bezier(0.23, 1, 0.32, 1), background-color 0.2s cubic-bezier(0.23, 1, 0.32, 1);
 }
-.nav__links a:hover, .nav__links a[aria-current='page'] { color: var(--sel-fg); background: var(--sel-bg); box-shadow: var(--sel-rim); }
+.nav__links a[aria-current='page'] { color: var(--sel-fg); background: var(--sel-bg); box-shadow: var(--sel-rim); }
+@media (hover: hover) and (pointer: fine) {
+  .nav__links a:hover { color: var(--sel-fg); background: var(--sel-bg); box-shadow: var(--sel-rim); }
+}
 .footer {
   width: calc(100% + 44px); margin: 0 -22px; padding: 24px 0;
   text-align: center; font-size: 13px; font-weight: 300; letter-spacing: 0.04em; color: var(--muted);
@@ -81,7 +84,7 @@ a { color: inherit; }
     color: var(--accent); text-transform: uppercase; text-decoration: none;
     transition: opacity 0.3s, transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
   }
-  .nav__name:hover { opacity: 0.7; transform: scale(1.1); }
+  @media (hover: hover) and (pointer: fine) { .nav__name:hover { opacity: 0.7; transform: scale(1.1); } }
   .nav__search { display: block; width: 18px; height: 18px; }
   .nav__links { gap: 44px; }
   .footer { width: calc(100% + 96px); margin: 0 -48px; }

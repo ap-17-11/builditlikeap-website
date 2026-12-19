@@ -16,12 +16,12 @@ import { url } from '../lib/url';
 interface Props { start: 'home' | 'about' | 'works' | 'contact'; view?: 'globe' | 'grid' }
 const { start, view = 'globe' } = Astro.props;
 const titles = { home: 'Home', about: 'About', works: 'Works', contact: 'Contact' } as const;
-const themes = { home: 'orange', about: 'orange', works: 'dark', contact: 'orange' } as const;
+const themes = { home: 'dark', about: 'orange', works: 'dark', contact: 'orange' } as const;
 ---
 <Base title={titles[start]} theme={themes[start]} flow>
   <div class="flow" data-start={start}>
-    <div class="fsec" id="home" data-flow="home" data-theme="orange" data-title="Home" data-path={url('/')}>
-      <div class="fbg" aria-hidden="true"><SheetBackground client:only="react" index={0} theme="orange" /></div>
+    <div class="fsec" id="home" data-flow="home" data-theme="dark" data-title="Home" data-path={url('/')}>
+      <div class="fbg" aria-hidden="true"><SheetBackground client:only="react" index={0} theme="black" /></div>
       <HomeSection />
       <i class="fdim" aria-hidden="true"></i>
     </div>
@@ -51,13 +51,13 @@ const themes = { home: 'orange', about: 'orange', works: 'dark', contact: 'orang
   .page--flow { padding: 0; }
   .page--flow > main { align-items: stretch; }
   .page--flow .footer { width: 100%; margin: 0; }
-  html:has(.flow) { background: #ff5c00; }
+  html:has(.flow) { background: #100d0b; }
   .flow { width: 100%; --gh: max(100svh, 640px); --sheet-r: 20px; }
   @media (min-width: 900px) { .flow { --sheet-r: 32px; } }
 
   /* a sheet: it has its own background, so the one that slides over covers the one below completely.
      All but the last are pinned (their top is set by flow.ts, so a tall sheet stays pinned by its bottom edge). */
-  .fsec { position: relative; isolation: isolate; width: 100%; display: flex; flex-direction: column; align-items: center; color: var(--text); overflow: clip; will-change: transform; }
+  .fsec { position: relative; isolation: isolate; width: 100%; display: flex; flex-direction: column; align-items: center; color: var(--text); overflow: clip; }
   .fsec:not(:last-of-type) { position: sticky; top: 0; }
   .fsec[data-theme='orange'] { background: linear-gradient(160deg, #ff8a2c 0%, #ff5c00 55%, #ee5000 100%); }
   .fsec[data-theme='dark'] { background: #100d0b; }

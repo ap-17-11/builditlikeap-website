@@ -12,6 +12,8 @@ import { ShaderGradientCanvas, ShaderGradient } from '@shadergradient/react';
 export const palettes = {
   orange: { color1: '#ff7a1f', color2: '#ff5c00', color3: '#ff6a10', brightness: 1.45 },
   dark: { color1: '#3a1a08', color2: '#120e0b', color3: '#7a3510', brightness: 0.9 },
+  // the home page: nearly black, with only a trace of ember so the orange drop is the one bright thing
+  black: { color1: '#1c0d05', color2: '#0a0807', color3: '#2e1306', brightness: 0.8 },
 } as const;
 
 type Palette = (typeof palettes)[keyof typeof palettes];
