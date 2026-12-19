@@ -1,9 +1,13 @@
 ---
 import GlobeView from '../GlobeView';
+import WorksGallery from '../WorksGallery';
 import { getProjects } from '../../lib/projects';
 import { url } from '../../lib/url';
 import { img } from '../../lib/images';
 import places from '../../config/places.json';
+
+interface Props { view?: 'globe' | 'grid' }
+const { view = 'globe' } = Astro.props;
 
 // Projects are placed by the free-text "Location" field. Locations that are not in src/config/places.json
 // (Remote, Hypothetical, Worldwide, empty, or a new place) are not shown on the globe, only in the grid.
@@ -21,23 +25,46 @@ for (const c of cards) {
   if (!grouped.has(p.place)) grouped.set(p.place, { name: p.place, lat: p.lat, lng: p.lng, projects: [] });
   grouped.get(p.place)!.projects.push(c);
 }
+const gridCards = await Promise.all(projects.map(async ({ id, data }) => ({
+  slug: id, title: data.title, category: data.category, year: data.year, type: data.type, location: data.location,
+  image: await img(data.cover, 700), href: url(`/works/${id}`),
+})));
+const categories = ['Architecture', 'Design Tech', 'Research'];
+// the same years as before, plus any newer one that a project uses
+const years = [...new Set(['2026', '2025', '2024', '2023', '2022', '2021', '2020', ...gridCards.map((c) => c.year).filter((y) => Number(y) > 2026)])].sort().reverse();
 const pins = [...grouped.values()].sort((a, b) => b.projects.length - a.projects.length);
 ---
-<section class="globe-page">
+<section class="globe-page" data-view={view}>
     <div class="globe-page__head">
       <div>
         <h1>WORKS</h1>
       </div>
       <div class="seg" role="group" aria-label="View">
-        <a href={url('/works/grid')}>Grid</a>
-        <a href={url('/works')} aria-current="page">Globe</a>
+        <a href={url('/works/grid')} aria-current={view === 'grid' ? 'page' : undefined}>Grid</a>
+        <a href={url('/works')} aria-current={view === 'globe' ? 'page' : undefined}>Globe</a>
       </div>
     </div>
-    <GlobeView client:only="react" pins={pins} unplaced={[]} base={url("/")} />
+    <div class="wview wview--globe">
+      <GlobeView client:only="react" pins={pins} unplaced={[]} base={url("/")} />
+    </div>
+    <div class="wview wview--grid">
+      <WorksGallery client:load cards={gridCards} categories={categories} years={years} />
+    </div>
 </section>
 <style is:global>
   /* the globe fills one screen of the flow, with the title laid over it */
   .globe-page { position: relative; z-index: 25; width: 100%; height: var(--gh, max(100svh, 640px)); pointer-events: none; padding: 84px 20px 0; }
+  /* the two views share one frame, so the WORKS title and the switch stay put when you change view */
+  .globe-page[data-view='grid'] { height: auto; min-height: var(--gh, max(100svh, 640px)); padding-bottom: 80px; pointer-events: auto; }
+  .globe-page[data-view='grid'] .wview--globe, .globe-page[data-view='globe'] .wview--grid { display: none; }
+  .wview--grid { width: 100%; }
+  .wview--grid astro-island { display: block; width: 100%; }
+  .gallery { width: 100%; padding-top: 56px; }
+  .filters { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding-bottom: 34px; }
+  .filters__row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .filters button { font: 600 12px/1em var(--font); letter-spacing: 0.03em; color: var(--text); border: 0; border-radius: 100px; padding: 8px 15px; cursor: pointer; transition: background-color 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s cubic-bezier(0.16, 1, 0.3, 1), color 0.25s cubic-bezier(0.16, 1, 0.3, 1), transform 0.2s cubic-bezier(0.16, 1, 0.3, 1); }
+  .filters button:active { transform: scale(0.97); }
+  .gallery__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 10px 0 40px; justify-items: center; }
   .globe-page__head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
   .globe-page__head > * { pointer-events: auto; }
   .globe-page h1 { font-size: 46px; font-weight: 700; letter-spacing: -0.03em; line-height: 1em; }
@@ -142,6 +169,6 @@ const pins = [...grouped.values()].sort((a, b) => b.projects.length - a.projects
     .gcard__head button:hover { color: var(--text); }
   }
   @media (prefers-reduced-motion: reduce) { .gcard, .gcard li { animation: none; } .gindex button span, .gindex button i { transition: none; } }
-  @media (min-width: 900px) { .globe-page { padding: 92px 48px 0; } }
-  @media (min-width: 1200px) { .globe-page h1 { font-size: 88px; } }
+  @media (min-width: 900px) { .globe-page { padding: 92px 48px 0; } .globe-page[data-view='grid'] { padding-bottom: 120px; } }
+  @media (min-width: 1200px) { .globe-page h1 { font-size: 88px; } .gallery__grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 40px; } }
 </style>

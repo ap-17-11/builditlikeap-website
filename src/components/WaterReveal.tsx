@@ -104,9 +104,13 @@ export default function WaterReveal() {
       if (onScreen) raf = requestAnimationFrame(render); else raf = 0;
     };
     // on the one-page flow this sits at the top, so it rests while it is scrolled out of sight
-    let onScreen = true;
-    const io = new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; if (onScreen && !raf) raf = requestAnimationFrame(render); });
+    let seen = true, covered = false, onScreen = true;
+    const sync = () => { onScreen = seen && !covered; if (onScreen && !raf) raf = requestAnimationFrame(render); };
+    const io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; sync(); });
     io.observe(el);
+    const sheet = el.closest('.fsec');
+    const onCover = (e: Event) => { covered = (e as CustomEvent<boolean>).detail; sync(); };
+    sheet?.addEventListener('flowcover', onCover);
     raf = requestAnimationFrame(render);
 
     return () => {
@@ -114,7 +118,7 @@ export default function WaterReveal() {
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerdown', onMove);
       el.removeEventListener('pointerleave', onLeave);
-      io.disconnect();
+      io.disconnect(); sheet?.removeEventListener('flowcover', onCover);
       cancelAnimationFrame(raf);
     };
   }, []);

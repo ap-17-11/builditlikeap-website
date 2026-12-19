@@ -46,6 +46,7 @@ export default function GlobeView({ pins, unplaced, base }: Props) {
   handlers.current = { showAt, later };
 
   useEffect(() => {
+    const start = () => {
     const host = holder.current!;
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const features: any[] = (feature(world as any, (world as any).objects.countries) as any).features;
@@ -457,12 +458,16 @@ export default function GlobeView({ pins, unplaced, base }: Props) {
       if (onScreen) raf = requestAnimationFrame(tick); else raf = 0;
     };
     // the globe is one section of the page: it rests while scrolled out of sight
-    let onScreen = true;
-    const io = new IntersectionObserver(([e]) => {
-      onScreen = e.isIntersecting;
+    let seen = true, covered = false, onScreen = true;
+    const sync = () => {
+      onScreen = seen && !covered;
       if (onScreen) { g.resumeAnimation(); if (!raf) raf = requestAnimationFrame(tick); } else g.pauseAnimation();
-    });
+    };
+    const io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; sync(); });
     io.observe(root);
+    const sheet = root.closest('.fsec');
+    const onCover = (e: Event) => { covered = (e as CustomEvent<boolean>).detail; sync(); };
+    sheet?.addEventListener('flowcover', onCover);
     raf = requestAnimationFrame(tick);
     // an opening ripple out of the first country
     const intro = window.setTimeout(() => { const m = countryMarkers[0]; if (m && !touched.current) ripple(unit(m.lat, m.lng), 1, 0.9, 2.4, 0.12); }, 1600);
@@ -471,10 +476,18 @@ export default function GlobeView({ pins, unplaced, base }: Props) {
     return () => {
       ['pointermove', 'pointerdown', 'wheel', 'keydown', 'touchstart'].forEach((ev) => root.removeEventListener(ev, act));
       root.removeEventListener('wheel', keepWheel, { capture: true });
-      io.disconnect(); cancelAnimationFrame(raf); window.clearTimeout(intro); ro.disconnect(); cancel();
+      io.disconnect(); sheet?.removeEventListener('flowcover', onCover); cancelAnimationFrame(raf); window.clearTimeout(intro); ro.disconnect(); cancel();
       host.removeEventListener('pointermove', onMove); host.removeEventListener('pointerdown', onDown); host.removeEventListener('pointerup', onUp); host.removeEventListener('pointerleave', onLeave);
       g._destructor?.(); host.innerHTML = '';
     };
+    };
+    // built once the stage has a size: a globe made while its view is hidden would start with an empty stage
+    const el = wrap.current!;
+    let dispose: (() => void) | undefined;
+    let waiting: ResizeObserver | undefined;
+    if (el.clientWidth > 0) dispose = start();
+    else { waiting = new ResizeObserver(() => { if (el.clientWidth > 0) { waiting!.disconnect(); dispose = start(); } }); waiting.observe(el); }
+    return () => { waiting?.disconnect(); dispose?.(); };
   }, [pins]);
 
   // before you touch it the globe turns slowly, and rests while a quick view is open
