@@ -4,7 +4,9 @@
  * over the globe, the photos and while scrolling. Chromium draws the refraction; other browsers keep the
  * blur + rim from glass.css.
  */
-const SELECTORS = ['.nav__links', '.hint-pill a', '.pill', '.back', '.pager a', '.seg', '.lb-arrow', '.gcard'];
+const CONTROLS = ['.hint-pill a', '.pill', '.back', '.pager a', '.lb-arrow', '.arrow', '.filters button', '.globe__chip'];
+const PANELS = ['.nav__links', '.seg', '.gctl__bar', '.gcard', '.currency__search'];
+const SELECTORS = [...CONTROLS, ...PANELS];
 
 const brands = (navigator as any).userAgentData?.brands as { brand: string }[] | undefined;
 const refracts = brands ? brands.some((b) => /Chromium/i.test(b.brand)) : /Chrome\/|Edg\//.test(navigator.userAgent) && !/OPR\//.test(navigator.userAgent);
@@ -62,7 +64,7 @@ function update(el: HTMLElement) {
   if (w < 8 || h < 8) return;
   if (prev.w === w && prev.h === h) return;
   prev.w = w; prev.h = h;
-  const r = radiusOf(el, w, h), bezel = Math.max(6, Math.min(Math.min(w, h) / 2, 16));
+  const r = radiusOf(el, w, h), bezel = Math.max(6, Math.min(Math.min(w, h) / 2, 22));
   const NS = 'http://www.w3.org/2000/svg';
   const defs = host().querySelector('defs')!;
   defs.querySelector('#' + prev.id)?.remove();
@@ -74,10 +76,10 @@ function update(el: HTMLElement) {
   fi.setAttribute('href', displacementMap(w, h, r, bezel)); fi.setAttribute('x', '0'); fi.setAttribute('y', '0');
   fi.setAttribute('width', String(w)); fi.setAttribute('height', String(h)); fi.setAttribute('result', 'map');
   const dm = document.createElementNS(NS, 'feDisplacementMap');
-  dm.setAttribute('in', 'SourceGraphic'); dm.setAttribute('in2', 'map'); dm.setAttribute('scale', String(Math.round(bezel * 2.4)));
+  dm.setAttribute('in', 'SourceGraphic'); dm.setAttribute('in2', 'map'); dm.setAttribute('scale', String(Math.round(bezel * 3.2)));
   dm.setAttribute('xChannelSelector', 'R'); dm.setAttribute('yChannelSelector', 'G');
   f.append(fi, dm); defs.appendChild(f);
-  el.style.setProperty('--glass-bf', `url(#${prev.id}) blur(1.5px) saturate(1.6) brightness(1.06)`);
+  el.style.setProperty('--glass-bf', `url(#${prev.id}) blur(${h > 120 ? 8 : 2}px) saturate(1.7) brightness(1.05)`);
 }
 
 const ro = new ResizeObserver((entries) => {
@@ -91,8 +93,9 @@ const ro = new ResizeObserver((entries) => {
 function register(el: HTMLElement) {
   if (seen.has(el)) return;
   el.classList.add('glass');
+  if (el.matches(PANELS.join(','))) el.classList.add('glass--panel');
   seen.set(el, { id: `lg${++counter}`, w: 0, h: 0 });
-  if (refracts) ro.observe(el);
+  if (refracts && !el.classList.contains('glass-flat')) ro.observe(el);
 }
 
 let queued = false;

@@ -3,6 +3,7 @@ import '@fontsource-variable/space-grotesk';
 import '../styles/global.css';
 import '../styles/glass.css';
 import CustomCursor from '../components/CustomCursor';
+import GradientBackground from '../components/GradientBackground';
 import { url } from '../lib/url';
 import { img } from '../lib/images';
 import site from '../config/site.json';
@@ -30,6 +31,7 @@ const social = image ? new URL(await img(image, 1200), Astro.site).href : '';
     {icon && <link rel="apple-touch-icon" href={icon} />}
   </head>
   <body>
+    <GradientBackground client:only="react" theme={theme} />
     <div class="page">
       <nav class="nav">
         <a class="nav__name" href={url('/')}>AP</a>

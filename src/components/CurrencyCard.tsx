@@ -53,12 +53,11 @@ export default function CurrencyCard({ item, index, touch, wide, open, onToggle 
         transitionDelay: revealed ? `${(index % 4) * 0.06}s` : '0s',
       }}
     >
-      <div style={{
-        position: 'absolute', top: 0, left: 0, width: '100%', background: 'var(--surface)', borderRadius: 12,
-        border: `2px solid ${active ? ACCENT : HAIRLINE}`,
+      <div className="glass-card" style={{
+        position: 'absolute', top: 0, left: 0, width: '100%', borderRadius: 16,
         boxShadow: active ? '0 30px 70px -28px var(--shadow)' : '0 12px 30px -24px var(--shadow)',
         transform: `translate(${driftX}px, ${driftY}px) rotate(${active ? 0 : tilt}deg) scale(${active ? grow : 1})`,
-        transition: 'transform 0.5s cubic-bezier(0.22,1,0.36,1), border-color 0.35s ease, box-shadow 0.45s ease',
+        transition: 'transform 0.5s cubic-bezier(0.22,1,0.36,1), box-shadow 0.45s ease',
         overflow: 'hidden',
       }}>
         <div style={{ position: 'relative', width: '100%', height: imgH, background: 'var(--surface-2)', overflow: 'hidden' }}>

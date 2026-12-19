@@ -2,11 +2,9 @@
 import Base from '../layouts/Base.astro';
 import WaterReveal from '../components/WaterReveal';
 import ScrollHint from '../components/ScrollHint';
-import HomeGradient from '../components/HomeGradient.astro';
 import { url } from '../lib/url';
 ---
 <Base title="Home">
-  <HomeGradient />
   <section class="hero">
     <div class="hero__water"><WaterReveal client:load /></div>
     <div class="hero__content">

@@ -28,8 +28,8 @@ const items = await Promise.all((await getCurrency()).map(async ({ id, data }) =
   .currency h1 { font-size: 48px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; }
   .currency__intro { font-size: 17px; line-height: 1.55; color: var(--muted); }
   .currency > astro-island { display: contents; }
-  .currency__search { width: 100%; max-width: 420px; font: 400 14px/1.2 var(--font); color: var(--text); background: rgba(187, 187, 187, 0.15); border: 1px solid var(--line-strong); border-radius: 999px; padding: 14px 20px; outline: none; -webkit-appearance: none; appearance: none; }
-  .currency__search:focus { border-color: var(--accent); }
+  .currency__search { width: 100%; max-width: 420px; font: 400 14px/1.2 var(--font); color: var(--text); border: 0; border-radius: 999px; padding: 14px 20px; outline: none; -webkit-appearance: none; appearance: none; }
+  .currency__search:focus { box-shadow: inset 0 0 0 2px var(--accent), 0 0 0 4px var(--glass-hover); }
   .currency__grid { width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
   @media (min-width: 1200px) { .currency__grid { grid-template-columns: repeat(6, minmax(50px, 1fr)); gap: 28px; } }
 </style>

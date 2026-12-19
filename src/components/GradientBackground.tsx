@@ -1,0 +1,67 @@
+import { useEffect } from 'react';
+import * as THREE from 'three';
+import { ShaderGradientCanvas, ShaderGradient } from '@shadergradient/react';
+
+// ShaderGradient's shaders were written for an older three.js; newer builds dropped this chunk (its code now lives in the env-map chunks).
+(THREE.ShaderChunk as Record<string, string>)['cube_uv_reflection_fragment'] = '';
+
+/**
+ * The page background, drawn by ruucm/shadergradient: a slow, moving 3D gradient in the site's own palette.
+ * Orange pages get oranges, image pages get a warm black with a faint ember glow. The CV (white) keeps its plain page.
+ */
+const palettes = {
+  orange: { color1: '#ff7a1f', color2: '#ff5c00', color3: '#ff6a10', brightness: 1.45 },
+  dark: { color1: '#3a1a08', color2: '#120e0b', color3: '#7a3510', brightness: 0.9 },
+} as const;
+
+export default function GradientBackground({ theme }: { theme: 'orange' | 'dark' | 'light' }) {
+  useEffect(() => {
+    if (theme === 'light') return;
+    const t = setTimeout(() => document.documentElement.classList.add('has-shader'), 400);
+    return () => { clearTimeout(t); document.documentElement.classList.remove('has-shader'); };
+  }, [theme]);
+  if (theme === 'light') return null;
+  const p = palettes[theme];
+  const still = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const small = typeof innerWidth !== 'undefined' && innerWidth < 900;
+  return (
+    <ShaderGradientCanvas
+      lazyLoad={false}
+      pixelDensity={small ? 0.7 : 0.9}
+      fov={45}
+      pointerEvents="none"
+      powerPreference="low-power"
+      style={{ position: 'fixed', inset: 0, zIndex: -1, pointerEvents: 'none' }}
+    >
+      <ShaderGradient
+        type="plane"
+        animate={still ? 'off' : 'on'}
+        uTime={8}
+        uSpeed={0.18}
+        uStrength={1.8}
+        uDensity={1.1}
+        uFrequency={5.5}
+        uAmplitude={1}
+        color1={p.color1}
+        color2={p.color2}
+        color3={p.color3}
+        brightness={p.brightness}
+        grain="off"
+        lightType="3d"
+        reflection={0.08}
+        cDistance={3.6}
+        cPolarAngle={90}
+        cAzimuthAngle={180}
+        cameraZoom={1}
+        positionX={0}
+        positionY={0}
+        positionZ={0}
+        rotationX={0}
+        rotationY={0}
+        rotationZ={0}
+        wireframe={false}
+        envPreset="city"
+      />
+    </ShaderGradientCanvas>
+  );
+}

@@ -1,15 +1,54 @@
-/* Liquid glass surfaces. :where() keeps this at zero specificity, so each control's own hover fill and border still win. */
-:root { --glass-tint: rgba(255, 255, 255, 0.1); --glass-rim: rgba(255, 255, 255, 0.5); --glass-rim-low: rgba(255, 255, 255, 0.16); --glass-drop: rgba(40, 12, 0, 0.22); }
-[data-theme='orange'] { --glass-tint: rgba(255, 255, 255, 0.16); --glass-drop: rgba(110, 30, 0, 0.3); }
-[data-theme='dark'] { --glass-tint: rgba(255, 255, 255, 0.07); --glass-rim: rgba(255, 255, 255, 0.34); --glass-rim-low: rgba(255, 255, 255, 0.1); --glass-drop: rgba(0, 0, 0, 0.5); }
-[data-theme='light'] { --glass-tint: rgba(255, 255, 255, 0.4); --glass-rim: rgba(255, 255, 255, 0.9); --glass-rim-low: rgba(10, 10, 10, 0.08); --glass-drop: rgba(10, 10, 10, 0.14); }
+/* One glass material for every control on the site: no outlines, a lit rim, a soft specular sheen, refraction of whatever is behind.
+   Controls fill with the "selected" glass on hover / pressed / current; panels (nav capsule, switch, cards) stay as they are. */
+:root {
+  --glass-tint: rgba(255, 255, 255, 0.12); --glass-hover: rgba(255, 255, 255, 0.2);
+  --glass-top: rgba(255, 255, 255, 0.34); --glass-rim: rgba(255, 255, 255, 0.55); --glass-rim-low: rgba(255, 255, 255, 0.16); --glass-drop: rgba(40, 12, 0, 0.22);
+  --sel-bg: rgba(255, 92, 0, 0.88); --sel-fg: #16110d; --sel-rim: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 4px 12px -4px rgba(120, 30, 0, 0.35);
+}
+[data-theme='orange'] {
+  --glass-tint: rgba(255, 255, 255, 0.16); --glass-hover: rgba(255, 255, 255, 0.28); --glass-drop: rgba(120, 32, 0, 0.32);
+  --sel-bg: rgba(255, 255, 255, 0.5); --sel-fg: #16110d; --sel-rim: inset 0 1px 0 rgba(255, 255, 255, 0.85), inset 0 0 10px rgba(255, 255, 255, 0.25), 0 4px 12px -4px rgba(120, 32, 0, 0.35);
+}
+[data-theme='dark'] {
+  --glass-tint: rgba(255, 255, 255, 0.075); --glass-hover: rgba(255, 255, 255, 0.14);
+  --glass-top: rgba(255, 255, 255, 0.2); --glass-rim: rgba(255, 255, 255, 0.36); --glass-rim-low: rgba(255, 255, 255, 0.1); --glass-drop: rgba(0, 0, 0, 0.55);
+  --sel-bg: rgba(255, 130, 38, 0.9); --sel-fg: #16110d; --sel-rim: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 4px 14px -4px rgba(255, 110, 20, 0.45);
+}
+[data-theme='light'] {
+  --glass-tint: rgba(255, 255, 255, 0.5); --glass-hover: rgba(255, 92, 0, 0.12);
+  --glass-top: rgba(255, 255, 255, 0.8); --glass-rim: rgba(255, 255, 255, 0.95); --glass-rim-low: rgba(10, 10, 10, 0.07); --glass-drop: rgba(10, 10, 10, 0.16);
+}
 
+/* the material; :where() keeps it at zero specificity, so a control's own layout rules win */
 :where(.glass) {
+  border: 0;
   -webkit-backdrop-filter: var(--glass-bf, blur(10px) saturate(1.5));
   backdrop-filter: var(--glass-bf, blur(10px) saturate(1.5));
   background-color: var(--glass-tint);
-  box-shadow: inset 1px 1px 0 var(--glass-rim), inset -1px -1px 0 var(--glass-rim-low), inset 0 0 16px rgba(255, 255, 255, 0.06), 0 8px 22px -6px var(--glass-drop);
+  background-image: linear-gradient(180deg, var(--glass-top) 0%, rgba(255, 255, 255, 0) 46%, rgba(255, 255, 255, 0) 60%, rgba(255, 255, 255, 0.1) 100%);
+  box-shadow:
+    inset 0 1px 0 var(--glass-rim), inset 0 -1px 0 var(--glass-rim-low),
+    inset 1px 0 0 var(--glass-rim-low), inset -1px 0 0 var(--glass-rim-low),
+    inset 0 0 18px rgba(255, 255, 255, 0.07), 0 10px 24px -10px var(--glass-drop);
+  transition: background-color 0.25s cubic-bezier(0.16, 1, 0.3, 1), color 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1), transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
+:where(.glass--panel) { background-image: linear-gradient(180deg, var(--glass-top) 0%, rgba(255, 255, 255, 0) 40%); }
+
+/* controls: selected glass on hover, pressed and current */
+@media (hover: hover) and (pointer: fine) {
+  .glass.glass:not(.glass--panel):not(:disabled):hover { background-color: var(--sel-bg); color: var(--sel-fg); box-shadow: var(--sel-rim); }
+}
+.glass.glass:not(.glass--panel)[aria-pressed='true'], .glass.glass:not(.glass--panel)[aria-current='page'], .glass.glass:not(.glass--panel):focus-visible { background-color: var(--sel-bg); color: var(--sel-fg); box-shadow: var(--sel-rim); }
+.glass:focus-visible { outline: 0; }
+.glass:active:not(.glass--panel) { transform: scale(0.97); }
+
 /* the nav capsule: the four links sit in one glass pill */
 .nav__links { padding: 9px 34px; border-radius: 999px; }
 @media (min-width: 1200px) { .nav__links { padding: 11px 42px; } }
+
+/* cards on the grid: frosted glass over the page gradient, with a lit rim drawn above the photo */
+:root { --card-glass: rgba(255, 255, 255, 0.14); }
+[data-theme='orange'] { --card-glass: rgba(255, 255, 255, 0.2); }
+[data-theme='dark'] { --card-glass: rgba(28, 22, 18, 0.5); }
+.glass-card { -webkit-backdrop-filter: blur(18px) saturate(1.5); backdrop-filter: blur(18px) saturate(1.5); background-color: var(--card-glass); background-image: linear-gradient(180deg, var(--glass-top), rgba(255, 255, 255, 0) 38%); }
+.glass-card::after { content: ''; position: absolute; inset: 0; z-index: 3; border-radius: inherit; pointer-events: none; box-shadow: inset 0 1px 0 var(--glass-rim), inset 0 0 0 1px var(--glass-rim-low); }

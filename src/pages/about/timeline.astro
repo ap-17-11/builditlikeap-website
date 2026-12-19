@@ -167,7 +167,7 @@ const label = (l: string) => abs(l).replace(/^https?:\/\/(www\.)?/, '').replace(
   .col--block .item { padding-bottom: 14px; }
 
   /* arrows: on both sides, next to the text */
-  .arrow { position: fixed; top: 50%; z-index: 15; translate: 0 -50%; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; font: 500 24px/1 var(--font); color: var(--on-accent); background: var(--accent); border: 0; cursor: pointer; transition: background-color 0.25s cubic-bezier(0.16, 1, 0.3, 1), color 0.25s cubic-bezier(0.16, 1, 0.3, 1), transform 0.2s cubic-bezier(0.16, 1, 0.3, 1); touch-action: manipulation; }
+  .arrow { position: fixed; top: 50%; z-index: 15; translate: 0 -50%; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; font: 500 24px/1 var(--font); color: var(--text); background: none; border: 0; cursor: pointer; transition: background-color 0.25s cubic-bezier(0.16, 1, 0.3, 1), color 0.25s cubic-bezier(0.16, 1, 0.3, 1), transform 0.2s cubic-bezier(0.16, 1, 0.3, 1); touch-action: manipulation; }
   .arrow--prev { left: max(4px, calc(var(--edge-l, 60px) - 56px)); }
   .arrow--next { right: max(4px, calc(var(--edge-r, 60px) - 56px)); }
   @media (min-width: 960px) { .arrow { width: 44px; height: 44px; font-size: 18px; } .car, .top { padding-inline: clamp(60px, 5vw, 76px); } }

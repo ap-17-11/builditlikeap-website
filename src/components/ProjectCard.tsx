@@ -73,13 +73,12 @@ export default function ProjectCard({ card, index, touch, tapped, onTapOpen }: P
         transitionDelay: revealed ? `${(index % 4) * 0.06}s` : '0s',
       }}
     >
-      <div style={{
-        position: 'absolute', top: 0, left: 0, width: '100%', background: 'var(--surface)', borderRadius: 12,
-        border: `2px solid ${active ? ACCENT : HAIRLINE}`,
+      <div className="glass-card" style={{
+        position: 'absolute', top: 0, left: 0, width: '100%', borderRadius: 16,
         boxShadow: active ? '0 30px 70px -28px var(--shadow)' : '0 12px 30px -24px var(--shadow)',
         transform: `translate(${driftX}px, ${driftY + (active && !touch ? lift : 0)}px) rotate(${active ? 0 : tilt}deg) scale(${active ? grow : 1})`,
         transformOrigin: origin,
-        transition: 'transform 0.5s cubic-bezier(0.22,1,0.36,1), border-color 0.35s ease, box-shadow 0.45s ease',
+        transition: 'transform 0.5s cubic-bezier(0.22,1,0.36,1), box-shadow 0.45s ease',
         overflow: 'hidden',
       }}>
         <div style={{ position: 'relative', width: '100%', height: imgH, background: 'var(--surface-2)', overflow: 'hidden' }}>
@@ -101,7 +100,7 @@ export default function ProjectCard({ card, index, touch, tapped, onTapOpen }: P
                 </div>
               ))}
             </div>
-            <span style={{ alignSelf: 'flex-start', marginTop: 2, padding: '6px 12px', borderRadius: 999, border: `1.5px solid ${ACCENT}`, fontSize: 11, fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', color: ACCENT, whiteSpace: 'nowrap' }}>
+            <span className="vp-chip glass glass-flat" style={{ alignSelf: 'flex-start', marginTop: 2, padding: '7px 13px', borderRadius: 999, fontSize: 11, fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--accent-text)', whiteSpace: 'nowrap' }}>
               View project <Arrow dir="right" gap="end" />
             </span>
           </div>
