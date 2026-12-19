@@ -58,7 +58,9 @@ const themes = { home: 'dark', about: 'orange', works: 'dark', contact: 'orange'
   /* a sheet: it has its own background, so the one that slides over covers the one below completely.
      All but the last are pinned (their top is set by flow.ts, so a tall sheet stays pinned by its bottom edge). */
   .fsec { position: relative; isolation: isolate; width: 100%; display: flex; flex-direction: column; align-items: center; color: var(--text); overflow: clip; }
-  .fsec:not(:last-of-type) { position: sticky; top: 0; }
+  /* every sheet but the last stays in place for a little extra scrolling before the next one comes over it, so a flick or a stray touch never skips a page */
+  .fsec:not(:last-of-type) { position: sticky; top: 0; margin-bottom: var(--dwell); }
+  .flow { --dwell: clamp(120px, 26svh, 280px); }
   .fsec[data-theme='orange'] { background: linear-gradient(160deg, #ff8a2c 0%, #ff5c00 55%, #ee5000 100%); }
   .fsec[data-theme='dark'] { background: #100d0b; }
   .fsec + .fsec { border-radius: var(--sheet-r) var(--sheet-r) 0 0; box-shadow: 0 -22px 60px -18px rgba(10, 6, 3, 0.42), 0 -2px 0 0 rgba(255, 255, 255, 0.08); }

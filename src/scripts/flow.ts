@@ -37,7 +37,7 @@ function init(flow: HTMLElement) {
     let y = flow.getBoundingClientRect().top + scrollY;
     tops = secs.map((s, i) => {
       const t = y, h = s.offsetHeight;
-      y += h;
+      y += h + (i < last ? parseFloat(getComputedStyle(s).marginBottom) || 0 : 0);
       // a sheet taller than the screen is pinned by its bottom edge, so its end is seen before the next sheet covers it
       if (i < last) s.style.top = `${Math.min(0, vh - h)}px`;
       return t;

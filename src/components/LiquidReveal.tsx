@@ -18,8 +18,7 @@ uniform vec2 uCss;
 uniform float uDpr;
 uniform float uTime;
 uniform int uN;
-uniform vec3 uS[${MAXS}];
-uniform vec3 uE[${MAXS}];
+uniform vec4 uP[${MAXS}];
 uniform sampler2D uText;
 out vec4 o;
 
@@ -43,23 +42,23 @@ vec3 smoke(vec2 p) {
 
 void main() {
   vec2 p = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y) / uDpr;
-  vec4 F = field(p);
-  float d = F.x;
-  float px = 1.0 / uDpr;
-  float cov = clamp(0.5 - d / px, 0.0, 1.0);
+  // the edge is never quite still: a slow, small swell
+  vec2 pw = p + 5.0 * vec2(sin(p.y * 0.031 + uTime * 1.3), sin(p.x * 0.027 - uTime * 1.1));
+  vec3 F = field(pw);
+  float f = F.x;
+  float aa = max(fwidth(f), 1e-4);
+  float cov = smoothstep(T - aa, T + aa, f);
 
-  // outside: a faint warm halo that falls away quickly
-  float halo = exp(-max(d, 0.0) / 16.0) * 0.2;
+  // outside: a faint warm glow that leans in toward the liquid
+  float halo = smoothstep(T * 0.2, T, f) * 0.22;
   if (cov <= 0.0) { o = vec4(vec3(1.0, 0.34, 0.0) * halo, halo); return; }
 
-  // the glass: flat across the middle, rolling over at the rim (the rim is never wider than the liquid is thick)
-  float depth = -d;
-  float rim = min(24.0, F.w * 0.8);
-  float slope = pow(1.0 - clamp(depth / rim, 0.0, 1.0), 2.0);
-  vec3 N = normalize(vec3(F.yz * slope * 1.15, 1.0));
+  // the glass: a soft dome, steepest at the rim
+  vec3 N = normalize(vec3(-F.yz * 26.0, 1.0));
+  float t = f - T;
 
   // the smoke and the headline are seen through it, bent a little at the rim
-  vec2 bend = -N.xy * 14.0;
+  vec2 bend = -N.xy * 16.0;
   vec3 body = smoke(p + bend);
   vec3 L = normalize(vec3(-0.45, -0.65, 0.62));
   float diff = dot(N, L);
@@ -67,14 +66,13 @@ void main() {
   float spec = pow(max(dot(N, H), 0.0), 60.0);
   float fres = pow(1.0 - N.z, 2.0);
   vec3 lit = body * (0.9 + 0.2 * diff) + vec3(1.0, 0.95, 0.88) * (spec * 0.9 + fres * 0.5);
-  lit *= 1.0 - 0.18 * smoothstep(0.0, 1.0, slope) * (0.5 + 0.5 * N.y);
+  lit *= 1.0 - 0.18 * (1.0 - N.z) * (0.5 + 0.5 * N.y);
 
   vec3 t3 = vec3(ink(p + bend * 0.5 * 0.94), ink(p + bend * 0.5), ink(p + bend * 0.5 * 1.06));
   lit = mix(lit, vec3(0.07, 0.045, 0.03), t3 * 0.96);
 
   // a thin bright line along the rim
-  float line = (1.0 - smoothstep(0.0, 1.6 * px + 0.5, depth)) * 0.22;
-  lit += line;
+  lit += (1.0 - smoothstep(0.0, 0.07, t)) * 0.2;
 
   o = vec4(lit * cov + vec3(1.0, 0.34, 0.0) * halo * (1.0 - cov), cov + halo * (1.0 - cov));
 }`;
@@ -91,8 +89,10 @@ function Liquid({ onFail }: { onFail: () => void }) {
     const sheet = el.closest('.fsec');
     const hero = el.closest('.hero');
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // on a phone nobody can steer it with a finger (and a finger is scrolling), so it drifts across the name by itself
+    const coarse = matchMedia('(pointer: coarse)').matches || !matchMedia('(hover: hover)').matches;
 
-    const shader = (type: number, src: string) => { const s = gl.createShader(type)!; gl.shaderSource(s, src); gl.compileShader(s); return s; };
+    const shader = (type: number, src: string) => { const s = gl.createShader(type)!; gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.warn('liquid shader:', gl.getShaderInfoLog(s)); return s; };
     const prog = gl.createProgram()!;
     gl.attachShader(prog, shader(gl.VERTEX_SHADER, VERT));
     gl.attachShader(prog, shader(gl.FRAGMENT_SHADER, FRAG));
@@ -100,7 +100,7 @@ function Liquid({ onFail }: { onFail: () => void }) {
     if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { onFail(); return; }
     gl.useProgram(prog);
     const U = (n: string) => gl.getUniformLocation(prog, n);
-    const uRes = U('uRes'), uCss = U('uCss'), uDpr = U('uDpr'), uTime = U('uTime'), uN = U('uN'), uS = U('uS'), uE = U('uE');
+    const uRes = U('uRes'), uCss = U('uCss'), uDpr = U('uDpr'), uTime = U('uTime'), uN = U('uN'), uP = U('uP');
     gl.uniform1i(U('uText'), 0);
     const tex = gl.createTexture()!;
     gl.activeTexture(gl.TEXTURE0);
@@ -117,8 +117,11 @@ function Liquid({ onFail }: { onFail: () => void }) {
     let w = 1, h = 1, dpr = 1, scale = 1;
 
     // the headline and the line under it, drawn word by word where the page puts them, to be seen through the liquid
+    let ttl = { cx: 0, cy: 0, rw: 0, rh: 0 };
     const drawText = () => {
       const hr = el.getBoundingClientRect();
+      const h1 = hero?.querySelector<HTMLElement>('.hero__title h1');
+      if (h1) { const r = h1.getBoundingClientRect(); ttl = { cx: r.left - hr.left + r.width / 2, cy: r.top - hr.top + r.height / 2, rw: r.width, rh: r.height }; }
       tctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       tctx.clearRect(0, 0, w, h);
       tctx.fillStyle = '#fff';
@@ -152,7 +155,7 @@ function Liquid({ onFail }: { onFail: () => void }) {
       dpr = Math.min(devicePixelRatio || 1, 1.25, Math.sqrt(2.0e6 / (w * h)));
       cv.width = Math.max(1, Math.floor(w * dpr)); cv.height = Math.max(1, Math.floor(h * dpr));
       txt.width = cv.width; txt.height = cv.height;
-      scale = 0.55 + 0.45 * Math.max(0, Math.min(1, (w - 380) / 520));
+      scale = 0.72 + 0.28 * Math.max(0, Math.min(1, (w - 380) / 520));
       gl.viewport(0, 0, cv.width, cv.height);
       gl.uniform2f(uRes, cv.width, cv.height); gl.uniform2f(uCss, w, h); gl.uniform1f(uDpr, dpr);
       drawText();
@@ -161,7 +164,7 @@ function Liquid({ onFail }: { onFail: () => void }) {
 
     // --- the drop ---
     let raf = 0;
-    const drop = createDrop({ host: el, size: () => ({ w, h, scale }), radius: 60, life: 1000, reduce, wake: () => wake() });
+    const drop = createDrop({ host: el, size: () => ({ w, h, scale }), radius: 90, life: 1100, reduce, mouseOnly: coarse, wake: () => wake() });
     const wake = () => { if (!raf && onScreen) raf = requestAnimationFrame(tick); };
 
     function tick(now: number) {
@@ -176,8 +179,7 @@ function Liquid({ onFail }: { onFail: () => void }) {
         gl.enable(gl.SCISSOR_TEST);
         gl.scissor(Math.floor(b.x0 * dpr), Math.floor(cv.height - b.y1 * dpr), Math.ceil((b.x1 - b.x0) * dpr), Math.ceil((b.y1 - b.y0) * dpr));
         gl.uniform1i(uN, n);
-        gl.uniform3fv(uS, drop.S.subarray(0, n * 3));
-        gl.uniform3fv(uE, drop.E.subarray(0, n * 3));
+        gl.uniform4fv(uP, drop.P.subarray(0, n * 4));
         gl.uniform1f(uTime, now / 1000);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
         if (onScreen && !raf) raf = requestAnimationFrame(tick);
@@ -200,10 +202,15 @@ function Liquid({ onFail }: { onFail: () => void }) {
     // the headline rises into place as the page opens; draw it again once it has landed
     const settleText = window.setTimeout(drawText, 1000);
     // an opening sweep across the name, so there is something to see before the first touch
-    const intro = reduce ? 0 : window.setTimeout(() => drop.startSweep(2600, (u, W, H) => [W * (0.14 + 0.72 * u), H * (0.5 - 0.05 * Math.sin(u * Math.PI * 2))]), 1000);
+    const intro = reduce || coarse ? 0 : window.setTimeout(() => drop.startSweep(2600, (u, W, H) => [W * (0.14 + 0.72 * u), H * (0.5 - 0.05 * Math.sin(u * Math.PI * 2))]), 1000);
+    // phones: the drop wanders over the name by itself, slowly and smoothly
+    const auto = reduce || !coarse ? 0 : window.setTimeout(() => drop.setAuto((ms) => {
+      const t = ms / 1000;
+      return [ttl.cx + ttl.rw * 0.44 * Math.sin(t * 0.55), ttl.cy + ttl.rh * 0.26 * Math.sin(t * 0.93 + 0.8)];
+    }), 1100);
 
     return () => {
-      clearTimeout(intro); clearTimeout(settleText); cancelAnimationFrame(raf);
+      clearTimeout(intro); clearTimeout(auto); drop.setAuto(null); clearTimeout(settleText); cancelAnimationFrame(raf);
       drop.destroy();
       io.disconnect(); ro.disconnect(); sheet?.removeEventListener('flowcover', onCover);
       hero?.classList.remove('has-liquid');

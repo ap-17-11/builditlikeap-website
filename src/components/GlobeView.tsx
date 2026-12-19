@@ -345,10 +345,14 @@ export default function GlobeView({ pins, unplaced, base }: Props) {
     };
     const fit = () => {
       const r = wrap.current!.getBoundingClientRect();
+      // while the Grid view is showing, the stage is hidden and has no size: leave the globe as it is
+      if (r.width < 2 || r.height < 2) return;
       g.width(r.width).height(r.height);
       if (touched.current) return;
       const pov = g.pointOfView();
-      g.pointOfView({ lat: pov.lat, lng: pov.lng, altitude: fitAlt() });
+      const alt = fitAlt();
+      if (Number.isFinite(alt) && Number.isFinite(pov.lat) && Number.isFinite(pov.lng)) g.pointOfView({ lat: pov.lat, lng: pov.lng, altitude: alt });
+      else g.pointOfView({ lat: 22, lng: 98, altitude: Number.isFinite(alt) ? alt : 1.7 });
     };
     fit();
     const ro = new ResizeObserver(fit); ro.observe(wrap.current!);
