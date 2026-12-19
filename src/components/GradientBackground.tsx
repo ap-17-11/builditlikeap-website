@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import * as THREE from 'three';
 import { ShaderGradientCanvas, ShaderGradient } from '@shadergradient/react';
+import { useThree } from '@react-three/fiber';
 
 // ShaderGradient's shaders were written for an older three.js; newer builds dropped this chunk (its code now lives in the env-map chunks).
 (THREE.ShaderChunk as Record<string, string>)['cube_uv_reflection_fragment'] = '';
@@ -18,18 +19,36 @@ export const palettes = {
 
 type Palette = (typeof palettes)[keyof typeof palettes];
 
-export function Layer({ p, fixed }: { p: Palette; fixed: boolean }) {
+/**
+ * Sets the pace of a gradient canvas: drawn about 30 times a second while `run`, not at all otherwise.
+ * The gradient drifts slowly, so 30 fps looks the same as 60 and costs half; a sheet that is out of sight costs nothing.
+ */
+function Pace({ run, fps = 30 }: { run: boolean; fps?: number }) {
+  const setFrameloop = useThree((s) => s.setFrameloop);
+  const invalidate = useThree((s) => s.invalidate);
+  useEffect(() => {
+    if (!run) { setFrameloop('never'); return; }
+    setFrameloop('demand');
+    invalidate();
+    const id = window.setInterval(() => invalidate(), 1000 / fps);
+    return () => window.clearInterval(id);
+  }, [run, fps, setFrameloop, invalidate]);
+  return null;
+}
+
+export function Layer({ p, fixed, run = true }: { p: Palette; fixed: boolean; run?: boolean }) {
   const still = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
   const small = typeof innerWidth !== 'undefined' && innerWidth < 900;
   return (
     <ShaderGradientCanvas
       lazyLoad={false}
-      pixelDensity={small ? 0.7 : 0.9}
+      pixelDensity={small ? 0.5 : 0.6}
       fov={45}
       pointerEvents="none"
       powerPreference="low-power"
       style={{ position: fixed ? 'fixed' : 'absolute', inset: 0, zIndex: fixed ? -1 : 0, pointerEvents: 'none' }}
     >
+      <Pace run={run} />
       <ShaderGradient
         type="plane"
         animate={still ? 'off' : 'on'}

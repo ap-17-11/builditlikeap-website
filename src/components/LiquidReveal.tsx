@@ -3,12 +3,11 @@ import WaterReveal from './WaterReveal';
 import { FIELD_GLSL, MAXS, createDrop } from '../lib/liquidDrop';
 
 /**
- * A drop of liquid glass that follows the cursor over the home page.
+ * Ink in glass, following the cursor over the home page.
  *
- * Wherever it goes it leaves a short trail that thins out and gives way, all drawn as one gooey surface
- * (metaballs). Inside it the page's headline is refracted like it is seen through glass: bent hardest at the
- * edge, with a bright rim, a specular highlight and a little colour fringing. Everything outside the liquid is
- * the plain page. If WebGL 2 is missing, the earlier watercolour reveal is used instead.
+ * A smooth ribbon of liquid glass trails the pointer. Through it you see warm ink smoke drifting behind the black
+ * page, and the headline turns to dark ink where the liquid passes over it. The glass has a bright rim and a soft
+ * highlight. At rest nothing is drawn. If WebGL 2 is missing, the earlier watercolour reveal is used instead.
  */
 const VERT = `#version 300 es
 void main() { vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2); gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0); }`;
@@ -22,66 +21,62 @@ uniform int uN;
 uniform vec3 uS[${MAXS}];
 uniform vec3 uE[${MAXS}];
 uniform sampler2D uText;
-uniform vec3 uA;
-uniform vec3 uB;
-uniform vec3 uInk;
-uniform vec3 uGlow;
-uniform float uGlowA;
 out vec4 o;
 
 ${FIELD_GLSL}
 float ink(vec2 p) { return texture(uText, p / uCss).a; }
 
+// slow ink in water: warm smoke that drifts, a little hotter in some places than others
+vec3 smoke(vec2 p) {
+  vec2 q = p * 0.0105;
+  float t = uTime;
+  float a = sin(q.x * 3.1 + t * 0.55 + sin(q.y * 2.3 - t * 0.4) * 1.7);
+  float b = sin(q.y * 2.7 - t * 0.45 + sin(q.x * 2.1 + t * 0.35) * 1.5);
+  float c = sin((q.x + q.y) * 2.2 + t * 0.3 + a * 1.3);
+  float m = 0.5 + 0.5 * (a * 0.4 + b * 0.35 + c * 0.25);
+  vec3 deep = vec3(0.86, 0.1, 0.04), mid = vec3(1.0, 0.4, 0.04), hot = vec3(1.0, 0.8, 0.36);
+  vec3 col = mix(deep, mid, smoothstep(0.1, 0.5, m));
+  col = mix(col, hot, smoothstep(0.55, 0.95, m) * 0.9);
+  col = mix(col, vec3(0.96, 0.14, 0.36), smoothstep(0.5, 0.95, 0.5 + 0.5 * b) * 0.5 * (1.0 - smoothstep(0.5, 0.9, m)));
+  return col;
+}
+
 void main() {
   vec2 p = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y) / uDpr;
-  vec3 F = field(p);
-  // a slow ripple on the edge keeps the liquid alive
-  float f = F.x + 0.012 * sin(p.x * 0.05 + uTime * 1.6 + p.y * 0.02) * sin(p.y * 0.045 - uTime * 1.25);
-  float aa = max(fwidth(f), 1e-4);
-  float inside = smoothstep(T - aa, T + aa, f);
+  vec4 F = field(p);
+  float d = F.x;
+  float px = 1.0 / uDpr;
+  float cov = clamp(0.5 - d / px, 0.0, 1.0);
 
-  // outside the drop: a soft shadow on a light page, a faint glow on a dark one
-  if (inside <= 0.0) {
-    float fs = field(p - vec2(0.0, uGlowA < 0.0 ? 12.0 : 0.0)).x;
-    // ink-like haze: the soft edge of the liquid frays into slow wisps instead of a clean halo
-    float wisp = 0.62 + 0.38 * sin(p.x * 0.021 + uTime * 0.7 + 2.2 * sin(p.y * 0.017 - uTime * 0.5)) * sin(p.y * 0.026 - uTime * 0.6 + 1.7 * sin(p.x * 0.013 + uTime * 0.4));
-    float sh = smoothstep(T * 0.06, T, fs * (0.8 + 0.2 * wisp)) * abs(uGlowA) * (uGlowA < 0.0 ? 1.0 : 0.6 + 0.8 * wisp);
-    o = vec4(uGlow * sh, sh);
-    return;
-  }
-  float sh = 0.0;
-  vec3 shadow = uGlow;
+  // outside: a faint warm halo that falls away quickly
+  float halo = exp(-max(d, 0.0) / 16.0) * 0.2;
+  if (cov <= 0.0) { o = vec4(vec3(1.0, 0.34, 0.0) * halo, halo); return; }
 
-  // the glass: flat in the middle, curving over at the edge
-  vec3 N = normalize(vec3(-F.yz * 40.0, 1.0));
-  float edge = 1.0 - smoothstep(0.0, 0.55, f - T);
-  // the letters puff up inside the liquid, as if the glass were a swollen lens: magnified toward the middle of
-  // the drop, then pinched back by a thin refraction at the very rim
-  vec2 bend = -N.xy * 30.0 + N.xy * 64.0 * smoothstep(0.55, 1.0, edge) * 1.4;
-  vec3 col;
-  col.r = ink(p + bend * 0.92); col.g = ink(p + bend); col.b = ink(p + bend * 1.08);
-  vec3 inkCol = uInk;
+  // the glass: flat across the middle, rolling over at the rim (the rim is never wider than the liquid is thick)
+  float depth = -d;
+  float rim = min(24.0, F.w * 0.8);
+  float slope = pow(1.0 - clamp(depth / rim, 0.0, 1.0), 2.0);
+  vec3 N = normalize(vec3(F.yz * slope * 1.15, 1.0));
 
-  vec3 cA = uA, cB = uB;
-  float k = clamp(0.5 + N.x * 0.7 - N.y * 0.5 + 0.12 * sin(uTime * 0.8 + p.x * 0.01), 0.0, 1.0);
-  vec3 body = mix(cB, cA, k);
-  vec3 Lh = normalize(vec3(-0.45, -0.65, 0.62));
-  float diff = dot(N, Lh);
-  vec3 H = normalize(Lh + vec3(0.0, 0.0, 1.0));
-  float spec = pow(max(dot(N, H), 0.0), 64.0);
-  vec3 H2 = normalize(normalize(vec3(0.5, 0.7, 0.5)) + vec3(0.0, 0.0, 1.0));
-  float spec2 = pow(max(dot(N, H2), 0.0), 36.0) * 0.4;
+  // the smoke and the headline are seen through it, bent a little at the rim
+  vec2 bend = -N.xy * 14.0;
+  vec3 body = smoke(p + bend);
+  vec3 L = normalize(vec3(-0.45, -0.65, 0.62));
+  float diff = dot(N, L);
+  vec3 H = normalize(L + vec3(0.0, 0.0, 1.0));
+  float spec = pow(max(dot(N, H), 0.0), 60.0);
   float fres = pow(1.0 - N.z, 2.0);
-  vec3 lit = body * (0.9 + 0.22 * diff) + vec3(1.0, 0.97, 0.92) * (spec * 0.95 + spec2 + fres * 0.6);
-  lit *= 1.0 - 0.1 * edge * (0.5 + 0.5 * N.y);
-  lit = mix(lit, inkCol, col * 0.96);
+  vec3 lit = body * (0.9 + 0.2 * diff) + vec3(1.0, 0.95, 0.88) * (spec * 0.9 + fres * 0.5);
+  lit *= 1.0 - 0.18 * smoothstep(0.0, 1.0, slope) * (0.5 + 0.5 * N.y);
 
-  // a thin bright line along the edge
-  float line = smoothstep(T - aa * 2.0, T + aa * 0.5, f) * (1.0 - smoothstep(T + aa * 0.5, T + aa * 5.0, f));
-  lit += line * 0.22;
+  vec3 t3 = vec3(ink(p + bend * 0.5 * 0.94), ink(p + bend * 0.5), ink(p + bend * 0.5 * 1.06));
+  lit = mix(lit, vec3(0.07, 0.045, 0.03), t3 * 0.96);
 
-  float a = inside + sh * (1.0 - inside);
-  o = vec4(lit * inside + shadow * sh * (1.0 - inside), a);
+  // a thin bright line along the rim
+  float line = (1.0 - smoothstep(0.0, 1.6 * px + 0.5, depth)) * 0.22;
+  lit += line;
+
+  o = vec4(lit * cov + vec3(1.0, 0.34, 0.0) * halo * (1.0 - cov), cov + halo * (1.0 - cov));
 }`;
 
 function Liquid({ onFail }: { onFail: () => void }) {
@@ -107,15 +102,6 @@ function Liquid({ onFail }: { onFail: () => void }) {
     const U = (n: string) => gl.getUniformLocation(prog, n);
     const uRes = U('uRes'), uCss = U('uCss'), uDpr = U('uDpr'), uTime = U('uTime'), uN = U('uN'), uS = U('uS'), uE = U('uE');
     gl.uniform1i(U('uText'), 0);
-    // on an orange page the drop is pale glass with dark ink; on a black page it is orange glass with dark ink
-    const dark = sheet?.getAttribute('data-theme') === 'dark';
-    if (dark) {
-      gl.uniform3f(U('uA'), 1.0, 0.56, 0.2); gl.uniform3f(U('uB'), 1.0, 0.33, 0.0); gl.uniform3f(U('uInk'), 0.06, 0.04, 0.03);
-      gl.uniform3f(U('uGlow'), 1.0, 0.34, 0.0); gl.uniform1f(U('uGlowA'), 0.3);
-    } else {
-      gl.uniform3f(U('uA'), 1.0, 0.9, 0.76); gl.uniform3f(U('uB'), 1.0, 0.72, 0.42); gl.uniform3f(U('uInk'), 0.086, 0.067, 0.051);
-      gl.uniform3f(U('uGlow'), 0.27, 0.08, 0.0); gl.uniform1f(U('uGlowA'), -0.2);
-    }
     const tex = gl.createTexture()!;
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, tex);
@@ -163,7 +149,7 @@ function Liquid({ onFail }: { onFail: () => void }) {
     const resize = () => {
       const r = el.getBoundingClientRect();
       w = Math.max(1, Math.floor(r.width)); h = Math.max(1, Math.floor(r.height));
-      dpr = Math.min(devicePixelRatio || 1, 1.5, Math.sqrt(2.6e6 / (w * h)));
+      dpr = Math.min(devicePixelRatio || 1, 1.25, Math.sqrt(2.0e6 / (w * h)));
       cv.width = Math.max(1, Math.floor(w * dpr)); cv.height = Math.max(1, Math.floor(h * dpr));
       txt.width = cv.width; txt.height = cv.height;
       scale = 0.55 + 0.45 * Math.max(0, Math.min(1, (w - 380) / 520));
@@ -175,7 +161,7 @@ function Liquid({ onFail }: { onFail: () => void }) {
 
     // --- the drop ---
     let raf = 0;
-    const drop = createDrop({ host: el, size: () => ({ w, h, scale }), radius: 84, life: 1500, reduce, wake: () => wake() });
+    const drop = createDrop({ host: el, size: () => ({ w, h, scale }), radius: 60, life: 1000, reduce, wake: () => wake() });
     const wake = () => { if (!raf && onScreen) raf = requestAnimationFrame(tick); };
 
     function tick(now: number) {
@@ -190,11 +176,11 @@ function Liquid({ onFail }: { onFail: () => void }) {
         gl.enable(gl.SCISSOR_TEST);
         gl.scissor(Math.floor(b.x0 * dpr), Math.floor(cv.height - b.y1 * dpr), Math.ceil((b.x1 - b.x0) * dpr), Math.ceil((b.y1 - b.y0) * dpr));
         gl.uniform1i(uN, n);
-        gl.uniform3fv(uS, drop.S);
-        gl.uniform3fv(uE, drop.E);
+        gl.uniform3fv(uS, drop.S.subarray(0, n * 3));
+        gl.uniform3fv(uE, drop.E.subarray(0, n * 3));
         gl.uniform1f(uTime, now / 1000);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
-        if (onScreen) raf = requestAnimationFrame(tick);
+        if (onScreen && !raf) raf = requestAnimationFrame(tick);
       }
     }
 

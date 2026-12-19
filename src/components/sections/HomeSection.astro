@@ -13,8 +13,6 @@ import { url } from '../../lib/url';
       <div class="hero__bottom"><ScrollHint target="About" href={url('/about')} /></div>
     </div>
   </section>
-<!-- ?caps shows the name in capitals, to compare the two -->
-<script is:inline>if (/[?&]caps\b/.test(location.search)) document.querySelector('.hero').classList.add('hero--caps');</script>
 <style>
   .hero { position: relative; width: 100%; height: 100vh; height: 100svh; min-height: 560px; overflow: clip; display: flex; flex-direction: column; justify-content: flex-end; }
   .hero__water { position: absolute; inset: 0; }
@@ -25,7 +23,6 @@ import { url } from '../../lib/url';
   .hero__bottom { pointer-events: auto; }
   .hero__title { display: flex; flex-direction: column; align-items: center; }
   h1 { font-size: clamp(64px, 20vw, 300px); font-weight: 700; letter-spacing: -0.04em; line-height: 0.95em; text-align: center; color: var(--ink); }
-  .hero--caps h1 { font-size: clamp(54px, 16.5vw, 250px); letter-spacing: -0.03em; text-transform: uppercase; }
   @media (min-width: 1200px) {
     .hero { min-height: 0; }
     .hero__content { padding: 120px 8px 44px; }

@@ -62,8 +62,8 @@ function init(flow: HTMLElement) {
       const d = dims[i]; if (d) d.style.opacity = (p * 0.45).toFixed(3);
       const hidden = edge < -vh * 0.15;
       if (hidden !== covered[i]) { covered[i] = hidden; secs[i].toggleAttribute('data-covered', hidden); secs[i].dispatchEvent(new CustomEvent('flowcover', { detail: hidden })); }
-      // a sheet gets its gradient a screen or two before it shows, and keeps it a little after it is covered
-      active[i] = tops[i] - y0 < vh * 1.8 && edge > -vh * 0.6;
+      // a sheet's gradient only draws while the sheet is on screen (or a few pixels from it)
+      active[i] = tops[i] - y0 < vh * 0.96 && edge > -vh * 0.15;
     }
     const prev = store.state.active;
     if (active.length !== prev.length || active.some((a, i) => a !== prev[i])) publish({ active });
