@@ -1,5 +1,4 @@
 ---
-import ScrollHint from '../ScrollHint';
 import { url } from '../../lib/url';
 import { img } from '../../lib/images';
 import site from '../../config/site.json';
@@ -20,7 +19,6 @@ const portrait = await img(site.portrait, 600);
       <p class="bio">Anantha Padmanabhan is a Graduate Architect currently pursuing a Master of Architecture II at the Harvard University Graduate School of Design (GSD). He graduated with distinction from Cochin University of Science and Technology, where he received the Academic Excellence Award for outstanding performance in Architectural Thesis. His academic and professional work spans residential, commercial, and public projects, with experience at Malik Architecture (Mumbai, India), Takashi Niwa Architects (Hanoi, Vietnam / Tokyo, Japan), and Tomohiro Hata Architects &amp; Associates (Kobe, Japan).</p>
     </div>
   </section>
-  <ScrollHint target="Works" href={url('/works')} />
 <style>
   .about { width: 100%; flex: 1; display: flex; justify-content: center; align-items: center; padding: max(112px, 13svh) 18px 24px; }
   .inner { width: 100%; max-width: 760px; display: flex; flex-direction: column; align-items: center; gap: 20px; text-align: center; }
