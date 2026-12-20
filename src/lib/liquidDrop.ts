@@ -135,13 +135,25 @@ export function createDrop(o: DropOptions) {
         P[n * 4] = x; P[n * 4 + 1] = y; P[n * 4 + 2] = r; P[n * 4 + 3] = wt; n++;
         x0 = Math.min(x0, x - r); y0 = Math.min(y0, y - r); x1 = Math.max(x1, x + r); y1 = Math.max(y1, y + r);
       };
-      for (const s of trail) {
-        if (n >= MAXS - 1) break;
-        const f = Math.max(0, 1 - (now - s.t) / life);
-        add(s.x, s.y, R, Math.min(2.2, s.len / (0.914 * R)) * 1.08 * Math.pow(f, 0.85) * grow);
+      // the body is a short, plump blob, never a long thread: it reaches back only a little way from the head,
+      // and its thickness rises and falls gently along that length, like liquid that is slightly lumpy
+      const reach = 2.1 * R;
+      let along = 0, cut = -1;
+      const dist: number[] = new Array(trail.length);
+      for (let i = trail.length - 1, px2 = head.x, py2 = head.y; i >= 0; i--) {
+        along += Math.hypot(px2 - trail[i].x, py2 - trail[i].y); px2 = trail[i].x; py2 = trail[i].y;
+        dist[i] = along;
+        if (along > reach && cut < 0) cut = i;
       }
-      // the front swells into a blob
-      add(head.x, head.y, R * 1.12, 0.95 * grow);
+      if (cut >= 0) { trail.splice(0, cut + 1); dist.splice(0, cut + 1); }
+      for (let i = 0; i < trail.length && n < MAXS - 1; i++) {
+        const s = trail[i];
+        const f = Math.max(0, 1 - (now - s.t) / life);
+        const nearEnd = 1 - ease(Math.min(1, Math.max(0, (dist[i] - reach * 0.5) / (reach * 0.5))));
+        const lump = 1 + 0.16 * Math.sin(dist[i] * 0.045 + now * 0.004);
+        add(s.x, s.y, R, Math.min(2.2, s.len / (0.914 * R)) * 1.05 * (0.6 + 0.4 * f) * nearEnd * lump * grow);
+      }
+      add(head.x, head.y, R, 0.95 * grow);
       if (n === 0) { prev = 0; return 0; }
       const pad = 36;
       box.x0 = Math.max(0, x0 - pad); box.y0 = Math.max(0, y0 - pad); box.x1 = Math.min(w, x1 + pad); box.y1 = Math.min(h, y1 + pad);

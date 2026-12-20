@@ -112,6 +112,30 @@ function init(flow: HTMLElement) {
   addEventListener('load', () => { measure(); align(); schedule(); });
   [300, 900, 2000].forEach((t) => setTimeout(() => { measure(); align(); schedule(); }, t));
 
+  // Pages settle into place: when scrolling stops with the next sheet half way over this one, it finishes the move
+  // (or goes back), so a sheet is never left lying across another. Not while a finger or the mouse is down.
+  let holding = false, snapTimer: number | undefined, snapping = false;
+  addEventListener('pointerdown', () => { holding = true; }, { passive: true });
+  addEventListener('pointerup', () => { holding = false; queueSnap(); }, { passive: true });
+  addEventListener('pointercancel', () => { holding = false; queueSnap(); }, { passive: true });
+  addEventListener('touchend', () => { holding = false; queueSnap(); }, { passive: true });
+  function queueSnap() { clearTimeout(snapTimer); snapTimer = window.setTimeout(snapNow, 170); }
+  function snapNow() {
+    if (holding || snapping) { queueSnap(); return; }
+    const y0 = scrollY;
+    for (let i = 0; i < last; i++) {
+      const a = tops[i + 1] - vh, b = tops[i + 1];
+      if (y0 > a + 6 && y0 < b - 6) {
+        const to = (y0 - a) / (b - a) > 0.38 ? b : a;
+        snapping = true;
+        scrollTo({ top: to, behavior: reduce ? 'auto' : 'smooth' });
+        window.setTimeout(() => { snapping = false; }, reduce ? 50 : 700);
+        return;
+      }
+    }
+  }
+  addEventListener('scroll', () => { if (!snapping) queueSnap(); }, { passive: true });
+
   // Grid / Globe: the same sheet, a different view, so the page keeps flowing on to Contact
   const setView = (v: 'grid' | 'globe') => {
     const f = frameEl(); if (!f || f.dataset.view === v) return;

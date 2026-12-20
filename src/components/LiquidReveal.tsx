@@ -164,7 +164,7 @@ function Liquid({ onFail }: { onFail: () => void }) {
 
     // --- the drop ---
     let raf = 0;
-    const drop = createDrop({ host: el, size: () => ({ w, h, scale }), radius: 90, life: 1100, reduce, mouseOnly: coarse, wake: () => wake() });
+    const drop = createDrop({ host: el, size: () => ({ w, h, scale }), radius: 100, life: 800, reduce, mouseOnly: coarse, wake: () => wake() });
     const wake = () => { if (!raf && onScreen) raf = requestAnimationFrame(tick); };
 
     function tick(now: number) {
