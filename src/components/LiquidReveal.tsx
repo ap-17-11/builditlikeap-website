@@ -155,7 +155,7 @@ function Liquid({ onFail }: { onFail: () => void }) {
       dpr = Math.min(devicePixelRatio || 1, 1.25, Math.sqrt(2.0e6 / (w * h)));
       cv.width = Math.max(1, Math.floor(w * dpr)); cv.height = Math.max(1, Math.floor(h * dpr));
       txt.width = cv.width; txt.height = cv.height;
-      scale = 0.72 + 0.28 * Math.max(0, Math.min(1, (w - 380) / 520));
+      scale = coarse ? 1.12 : 0.72 + 0.28 * Math.max(0, Math.min(1, (w - 380) / 520));
       gl.viewport(0, 0, cv.width, cv.height);
       gl.uniform2f(uRes, cv.width, cv.height); gl.uniform2f(uCss, w, h); gl.uniform1f(uDpr, dpr);
       drawText();
@@ -204,10 +204,12 @@ function Liquid({ onFail }: { onFail: () => void }) {
     // an opening sweep across the name, so there is something to see before the first touch
     const intro = reduce || coarse ? 0 : window.setTimeout(() => drop.startSweep(2600, (u, W, H) => [W * (0.14 + 0.72 * u), H * (0.5 - 0.05 * Math.sin(u * Math.PI * 2))]), 1000);
     // phones: the drop wanders over the name by itself, slowly and smoothly
-    const auto = reduce || !coarse ? 0 : window.setTimeout(() => drop.setAuto((ms) => {
+    const auto = reduce || !coarse ? 0 : window.setTimeout(() => drop.setAuto((ms, W, H) => {
+      // a lively figure that sweeps the whole width and rises and falls past the name, quickening and slowing as it goes
       const t = ms / 1000;
-      return [ttl.cx + ttl.rw * 0.44 * Math.sin(t * 0.55), ttl.cy + ttl.rh * 0.26 * Math.sin(t * 0.93 + 0.8)];
-    }), 1100);
+      const k = t + 0.35 * Math.sin(t * 0.7);
+      return [W * (0.5 + 0.46 * Math.sin(k * 1.35)), ttl.cy + Math.min(H * 0.3, ttl.rh * 0.9) * Math.sin(k * 2.05 + 0.6) + 0.05 * H * Math.sin(k * 0.6)];
+    }), 900);
 
     return () => {
       clearTimeout(intro); clearTimeout(auto); drop.setAuto(null); clearTimeout(settleText); cancelAnimationFrame(raf);
