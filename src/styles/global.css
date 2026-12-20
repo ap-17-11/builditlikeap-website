@@ -59,11 +59,11 @@ a { color: inherit; }
   -webkit-mask-image: linear-gradient(to bottom, #000 40%, rgba(0,0,0,0.74) 52%, rgba(0,0,0,0.42) 66%, rgba(0,0,0,0.16) 82%, transparent); mask-image: linear-gradient(to bottom, #000 40%, rgba(0,0,0,0.74) 52%, rgba(0,0,0,0.42) 66%, rgba(0,0,0,0.16) 82%, transparent);
 }
 .nav__name, .nav__search { display: none; }
-.nav__links { display: flex; align-items: center; gap: 36px; } /* wider than two pill paddings (2 x 14px), so a highlighted pill never touches its neighbour */
+.nav__links { display: flex; align-items: center; gap: 4px; } /* the capsule has the same inset on every side, so the selected pill sits inside it with equal spacing all round (see glass.css) */
 .nav__links a {
   font-size: 11px; font-weight: 500; letter-spacing: 0.6px; line-height: 1.2em;
   text-transform: uppercase; text-decoration: none;
-  padding: 6px 14px; margin: -6px -14px; border-radius: 100px;
+  padding: 8px 18px; border-radius: 100px;
   transition: color 0.2s cubic-bezier(0.23, 1, 0.32, 1), background-color 0.2s cubic-bezier(0.23, 1, 0.32, 1);
 }
 .nav__links a[aria-current='page'] { color: var(--sel-fg); background: var(--sel-bg); box-shadow: var(--sel-rim); }
@@ -76,7 +76,7 @@ a { color: inherit; }
   /* no strip: the page simply carries on underneath, the way it does behind the nav */
   background: none; border: 0;
 }
-@media (min-width: 1200px) { .nav__links a { font-size: 22px; letter-spacing: 1.5px; } }
+@media (min-width: 1200px) { .nav__links a { font-size: 22px; letter-spacing: 1.5px; padding: 10px 28px; } .nav__links { gap: 6px; } }
 @media (min-width: 1920px) {
   .page { padding: 72px 48px 0; }
   .nav { justify-content: space-between; padding: 16px 48px; }
@@ -87,7 +87,6 @@ a { color: inherit; }
   }
   @media (hover: hover) and (pointer: fine) { .nav__name:hover { opacity: 0.7; transform: scale(1.1); } }
   .nav__search { display: block; width: 18px; height: 18px; }
-  .nav__links { gap: 44px; }
   .footer { width: calc(100% + 96px); margin: 0 -48px; }
 }
 

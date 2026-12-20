@@ -65,8 +65,8 @@
 }
 
 /* the nav capsule: the four links sit in one glass pill */
-.nav__links { padding: 9px 34px; border-radius: 999px; }
-@media (min-width: 1200px) { .nav__links { padding: 11px 42px; } }
+.nav__links { padding: 5px; border-radius: 999px; }
+@media (min-width: 1200px) { .nav__links { padding: 6px; } }
 
 /* cards on the grid: frosted glass over the page gradient, with a lit rim drawn above the photo */
 :root { --card-glass: rgba(255, 255, 255, 0.14); }
