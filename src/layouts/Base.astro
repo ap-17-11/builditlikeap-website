@@ -43,7 +43,7 @@ const social = image ? new URL(await img(image, 1200), Astro.site).href : '';
         <svg class="nav__search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
       </nav>
       <main><slot /></main>
-      <footer class="footer">© 2026 by Anantha Padmanabhan</footer>
+      {!flow && <footer class="footer">© 2026 by Anantha Padmanabhan</footer>}
     </div>
     <CustomCursor client:idle />
       <script>import '../scripts/glass';</script>
