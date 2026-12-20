@@ -77,6 +77,7 @@ const label = (l: string) => abs(l).replace(/^https?:\/\/(www\.)?/, '').replace(
     const step = () => { const c = cols(); return c[1].offsetLeft - c[0].offsetLeft; };
     const vis = () => Math.max(1, Math.round((viewport.clientWidth + (step() - cols()[0].offsetWidth)) / step()));
     const fit = (animate = true) => {
+      if (matchMedia('(max-width: 639px)').matches) return; // phones stack the columns, no row to size
       const c = cols(), v = vis();
       let h = 0; for (let i = pos; i < pos + v; i++) h = Math.max(h, c[i].offsetHeight);
       viewport.style.transition = animate && !reduce ? 'height 0.5s cubic-bezier(0.16, 1, 0.3, 1)' : 'none';
