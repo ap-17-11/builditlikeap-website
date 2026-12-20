@@ -1,7 +1,7 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import * as THREE from 'three';
 import { ShaderGradientCanvas, ShaderGradient } from '@shadergradient/react';
-import { useThree } from '@react-three/fiber';
+import { useThree, useFrame } from '@react-three/fiber';
 
 // ShaderGradient's shaders were written for an older three.js; newer builds dropped this chunk (its code now lives in the env-map chunks).
 (THREE.ShaderChunk as Record<string, string>)['cube_uv_reflection_fragment'] = '';
@@ -36,19 +36,29 @@ function Pace({ run, fps = 30 }: { run: boolean; fps?: number }) {
   return null;
 }
 
-export function Layer({ p, fixed, run = true }: { p: Palette; fixed: boolean; run?: boolean }) {
+/** Tells the page once the canvas has drawn a few frames in a row, so the gradient is only shown when it is steady. */
+function Ready({ onReady }: { onReady: () => void }) {
+  let n = 0, done = false;
+  useFrame(() => { if (!done && ++n >= 8) { done = true; onReady(); } });
+  return null;
+}
+
+export function Layer({ p, fixed, run = true, onShown }: { p: Palette; fixed: boolean; run?: boolean; onShown?: () => void }) {
   const still = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
   const small = typeof innerWidth !== 'undefined' && innerWidth < 900;
+  const [ready, setReady] = useState(false);
   return (
+    <div style={{ position: fixed ? 'fixed' : 'absolute', inset: 0, zIndex: fixed ? -1 : 0, pointerEvents: 'none', opacity: ready ? 1 : 0, transition: 'opacity 0.9s ease' }}>
     <ShaderGradientCanvas
       lazyLoad={false}
       pixelDensity={small ? 0.5 : 0.6}
       fov={45}
       pointerEvents="none"
       powerPreference="low-power"
-      style={{ position: fixed ? 'fixed' : 'absolute', inset: 0, zIndex: fixed ? -1 : 0, pointerEvents: 'none' }}
+      style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}
     >
       <Pace run={run} />
+      <Ready onReady={() => { setReady(true); onShown?.(); }} />
       <ShaderGradient
         type="plane"
         animate={still ? 'off' : 'on'}
@@ -77,17 +87,16 @@ export function Layer({ p, fixed, run = true }: { p: Palette; fixed: boolean; ru
         rotationZ={0}
         wireframe={false}
         envPreset="city"
+        enableTransition={false}
       />
     </ShaderGradientCanvas>
+    </div>
   );
 }
 
 export default function GradientBackground({ theme }: { theme: 'orange' | 'dark' | 'light' }) {
-  useEffect(() => {
-    if (theme === 'light') return;
-    const t = setTimeout(() => { if (document.querySelector('canvas#gradientCanvas')) document.documentElement.classList.add('has-shader'); }, 400);
-    return () => { clearTimeout(t); document.documentElement.classList.remove('has-shader'); };
-  }, [theme]);
+  // the plain fallback behind the page is only hidden once the gradient has faded in, so nothing flashes in between
+  useEffect(() => () => { document.documentElement.classList.remove('has-shader'); }, [theme]);
   if (theme === 'light') return null;
-  return <Layer p={palettes[theme]} fixed />;
+  return <Layer p={palettes[theme]} fixed onShown={() => window.setTimeout(() => document.documentElement.classList.add('has-shader'), 950)} />;
 }

@@ -62,7 +62,7 @@ const themes = { home: 'dark', about: 'orange', works: 'dark', contact: 'orange'
   /* every sheet but the last stays in place for a little extra scrolling before the next one comes over it, so a flick or a stray touch never skips a page */
   .fsec:not(:last-of-type) { position: sticky; top: 0; margin-bottom: var(--dwell); }
   .flow { --dwell: clamp(120px, 26svh, 280px); }
-  .fsec[data-theme='orange'] { background: linear-gradient(160deg, #ff8a2c 0%, #ff5c00 55%, #ee5000 100%); }
+  .fsec[data-theme='orange'] { background: linear-gradient(160deg, #ff8a2c 0%, #ff7a18 55%, #ff6e0e 100%); }
   .fsec[data-theme='dark'] { background: #100d0b; }
   .fsec + .fsec { border-radius: var(--sheet-r) var(--sheet-r) 0 0; box-shadow: 0 -22px 60px -18px rgba(10, 6, 3, 0.42), 0 -2px 0 0 rgba(255, 255, 255, 0.08); }
   .fsec[data-theme='dark'] + .fsec, .fsec + .fsec[data-theme='dark'] { box-shadow: 0 -22px 60px -18px rgba(10, 6, 3, 0.5), 0 -1px 0 0 rgba(255, 255, 255, 0.1); }
@@ -71,8 +71,6 @@ const themes = { home: 'dark', about: 'orange', works: 'dark', contact: 'orange'
   .fsec[data-flow='contact'] { min-height: 100svh; }
   .fsec[data-covered] { visibility: hidden; }
   .fbg { position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
-  .fbg > * { animation: fbg-in 0.8s ease both; }
-  @keyframes fbg-in { from { opacity: 0; } to { opacity: 1; } }
   /* the sheet underneath darkens a little as the next one comes over it */
   .fdim { position: absolute; inset: 0; z-index: 50; background: #0a0604; opacity: 0; pointer-events: none; }
 </style>
