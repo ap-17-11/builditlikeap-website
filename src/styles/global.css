@@ -7,7 +7,7 @@
   --surface: #fff; --surface-2: #f1f1f1; --line: #e6e6e6; --line-strong: rgba(10, 10, 10, 0.22);
   --nav-bg: rgba(255, 255, 255, 0.55); --nav-edge: rgba(255, 255, 255, 0.55); --foot-bg: rgba(255, 255, 255, 0.5);
   --shadow: rgba(10, 10, 10, 0.2);
-  --font: 'Space Grotesk Variable', 'Space Grotesk', sans-serif;
+  --font: 'Instrument Sans Variable', sans-serif;
   --display: 'Syne Variable', var(--font);
   --mono: 'IBM Plex Mono', monospace;
 }
@@ -127,5 +127,5 @@ a { color: inherit; }
 /* pages crossfade into each other instead of cutting (browsers without cross-document transitions just cut) */
 @media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }
 
-/* headings in the display face; body text stays in Space Grotesk */
+/* headings in the display face; body text stays in Instrument Sans */
 h1, h2 { font-family: var(--display); }
