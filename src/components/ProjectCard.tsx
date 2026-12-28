@@ -64,7 +64,13 @@ export default function ProjectCard({ card, index, touch, tapped, onTapOpen }: P
       href={card.href}
       onMouseEnter={() => { if (!touch) { place(); setHover(true); } }}
       onMouseLeave={() => setHover(false)}
-      onClick={(e) => { if (touch && !tapped) { e.preventDefault(); place(); onTapOpen(card.slug); } }}
+      onClick={(e) => {
+        if (touch && !tapped) { e.preventDefault(); place(); onTapOpen(card.slug); return; }
+        // this card's image grows into the project cover; only one element may hold the name
+        document.querySelectorAll<HTMLElement>('[data-cover]').forEach((el) => { el.style.viewTransitionName = ''; });
+        const im = root.current!.querySelector('img');
+        if (im) { im.dataset.cover = ''; im.style.viewTransitionName = 'cover'; }
+      }}
       style={{
         position: 'relative', display: 'block', width: '100%', minWidth: 0, height: imgH + (touch ? 52 : 66),
         textDecoration: 'none', color: TEXT, zIndex: active ? 30 : 1,

@@ -121,3 +121,6 @@ a { color: inherit; }
   .seg a:active { transform: scale(0.97); }
   @media (hover: hover) and (pointer: fine) { .seg a:not([aria-current='page']):hover { color: var(--text); background: var(--glass-hover); } }
 
+
+/* pages crossfade into each other instead of cutting (browsers without cross-document transitions just cut) */
+@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }
