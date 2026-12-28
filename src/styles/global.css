@@ -8,6 +8,8 @@
   --nav-bg: rgba(255, 255, 255, 0.55); --nav-edge: rgba(255, 255, 255, 0.55); --foot-bg: rgba(255, 255, 255, 0.5);
   --shadow: rgba(10, 10, 10, 0.2);
   --font: 'Space Grotesk Variable', 'Space Grotesk', sans-serif;
+  --display: 'Syne Variable', var(--font);
+  --mono: 'IBM Plex Mono', monospace;
 }
 /* Text pages: orange ground, near-black ink */
 [data-theme='orange'] {
@@ -124,3 +126,6 @@ a { color: inherit; }
 
 /* pages crossfade into each other instead of cutting (browsers without cross-document transitions just cut) */
 @media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }
+
+/* headings in the display face; body text stays in Space Grotesk */
+h1, h2 { font-family: var(--display); }
