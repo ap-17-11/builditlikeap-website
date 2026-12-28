@@ -130,3 +130,4 @@ a { color: inherit; }
 /* headings in the display face; body text stays in Instrument Sans */
 h1, h2 { font-family: var(--display); }
 .nav__links { font-family: var(--display); }
+@media (max-width: 359px) { .nav__links a { padding-inline: 12px; } }
