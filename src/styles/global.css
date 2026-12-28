@@ -8,7 +8,7 @@
   --nav-bg: rgba(255, 255, 255, 0.55); --nav-edge: rgba(255, 255, 255, 0.55); --foot-bg: rgba(255, 255, 255, 0.5);
   --shadow: rgba(10, 10, 10, 0.2);
   --font: 'Instrument Sans Variable', sans-serif;
-  --display: 'Syne Variable', var(--font);
+  --display: 'Bricolage Grotesque Variable', var(--font);
   --mono: 'IBM Plex Mono', monospace;
 }
 /* Text pages: orange ground, near-black ink */
