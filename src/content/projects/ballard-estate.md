@@ -3,7 +3,7 @@ title: "Ballard Estate"
 draft: true
 order: 261
 type: "Personal"
-category: "Research"
+category: "Architecture"
 year: "2021"
 cover: "/uploads/Uow4VD0nNDXEMCGmrXQWRd5X7yE.jpg"
 ---

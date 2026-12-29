@@ -2,7 +2,7 @@
 title: "Elysian"
 order: 290
 type: "Personal"
-category: "Research"
+category: "Architecture"
 year: "2020"
 location: "Kerala, India"
 cover: "/uploads/0pfQE3RT2ZwCtUzj2qiZY1y56xk.jpg"

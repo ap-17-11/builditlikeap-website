@@ -29,7 +29,7 @@ const gridCards = await Promise.all(projects.map(async ({ id, data }) => ({
   slug: id, title: data.title, category: data.category, year: data.year, type: data.type, location: data.location,
   image: await img(data.cover, 700), href: url(`/works/${id}`),
 })));
-const categories = ['Architecture', 'Design Tech', 'Research'];
+const categories = ['Architecture', 'Design Tech'];
 // the same years as before, plus any newer one that a project uses
 const years = [...new Set(['2026', '2025', '2024', '2023', '2022', '2021', '2020', ...gridCards.map((c) => c.year).filter((y) => Number(y) > 2026)])].sort().reverse();
 const pins = [...grouped.values()].sort((a, b) => b.projects.length - a.projects.length);

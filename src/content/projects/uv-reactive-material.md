@@ -2,7 +2,7 @@
 title: "UV Reactive Material"
 order: 40
 type: "Academic"
-category: "Research"
+category: "Design Tech"
 location: "Boston, MA, USA"
 year: "2026"
 instructor: "Daniel Tish"

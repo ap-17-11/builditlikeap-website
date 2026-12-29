@@ -3,7 +3,7 @@ title: "Rejuvenating Venice of the East"
 draft: true
 order: 281
 type: "Academic"
-category: "Research"
+category: "Architecture"
 year: "2021"
 cover: "/uploads/HvFZGXjjNimKRdSiyrAreS47Zo.jpg"
 ---
