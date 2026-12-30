@@ -11,10 +11,10 @@ import { useThree, useFrame } from '@react-three/fiber';
  * Orange pages get oranges, image pages get a warm black with a faint ember glow. The CV (white) keeps its plain page.
  */
 export const palettes = {
-  orange: { color1: '#ff7a1f', color2: '#ff5c00', color3: '#ff6a10', brightness: 1.45 },
-  dark: { color1: '#3a1a08', color2: '#120e0b', color3: '#7a3510', brightness: 0.9 },
+  orange: { color1: '#ffa51f', color2: '#f03c00', color3: '#ff7a10', brightness: 1.35, speed: 0.5 },
+  dark: { color1: '#3a1a08', color2: '#120e0b', color3: '#7a3510', brightness: 0.9, speed: 0.32 },
   // the home page: nearly black, with only a trace of ember so the orange drop is the one bright thing
-  black: { color1: '#1c0d05', color2: '#0a0807', color3: '#2e1306', brightness: 0.8 },
+  black: { color1: '#1c0d05', color2: '#0a0807', color3: '#2e1306', brightness: 0.8, speed: 0.32 },
 } as const;
 
 type Palette = (typeof palettes)[keyof typeof palettes];
@@ -63,7 +63,7 @@ export function Layer({ p, fixed, run = true, onShown }: { p: Palette; fixed: bo
         type="plane"
         animate={still ? 'off' : 'on'}
         uTime={8}
-        uSpeed={0.32}
+        uSpeed={p.speed}
         uStrength={3.0}
         uDensity={1.3}
         uFrequency={5.5}

@@ -126,8 +126,7 @@ function Liquid({ onFail }: { onFail: () => void }) {
       tctx.clearRect(0, 0, w, h);
       tctx.fillStyle = '#fff';
       tctx.textBaseline = 'alphabetic';
-      // during the intro the layer stays blank, so the name does not show through the blob before it has arrived
-      if (!document.documentElement.classList.contains('intro')) hero?.querySelectorAll<HTMLElement>('.hero__title h1').forEach((node) => {
+      hero?.querySelectorAll<HTMLElement>('.hero__title h1').forEach((node) => {
         const cs = getComputedStyle(node);
         const upper = cs.textTransform === 'uppercase';
         tctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
@@ -202,27 +201,18 @@ function Liquid({ onFail }: { onFail: () => void }) {
     document.fonts?.ready.then(drawText);
     // the headline rises into place as the page opens; draw it again once it has landed
     const settleText = window.setTimeout(drawText, 1000);
-    // during the intro the blob orbits the name on its own, on any device
-    const playing = document.documentElement.classList.contains('intro');
-    if (playing) drop.setAuto((ms, W, H) => {
-      const t = ms / 1000;
-      return [W * 0.5 + Math.min(W * 0.4, 620) * Math.sin(t * 1.5), H * 0.5 + H * 0.29 * Math.cos(t * 1.5)];
-    });
-    // phones: the drop wanders over the name by itself
-    const wander = () => drop.setAuto((ms, W, H) => {
+    // an opening sweep across the name, so there is something to see before the first touch
+    const intro = reduce || coarse ? 0 : window.setTimeout(() => drop.startSweep(2600, (u, W, H) => [W * (0.14 + 0.72 * u), H * (0.5 - 0.05 * Math.sin(u * Math.PI * 2))]), 1000);
+    // phones: the drop wanders over the name by itself, slowly and smoothly
+    const auto = reduce || !coarse ? 0 : window.setTimeout(() => drop.setAuto((ms, W, H) => {
       // a lively figure that sweeps the whole width and rises and falls past the name, quickening and slowing as it goes
       const t = ms / 1000;
       const k = t + 0.35 * Math.sin(t * 0.7);
       return [W * (0.5 + 0.46 * Math.sin(k * 1.35)), ttl.cy + Math.min(H * 0.3, ttl.rh * 0.9) * Math.sin(k * 2.05 + 0.6) + 0.05 * H * Math.sin(k * 0.6)];
-    });
-    const onIntroDone = () => { drawText(); if (coarse) wander(); else drop.setAuto(null); };
-    addEventListener('introdone', onIntroDone);
-    // an opening sweep across the name, so there is something to see before the first touch
-    const intro = reduce || coarse || playing ? 0 : window.setTimeout(() => drop.startSweep(2600, (u, W, H) => [W * (0.14 + 0.72 * u), H * (0.5 - 0.05 * Math.sin(u * Math.PI * 2))]), 1000);
-    const auto = reduce || !coarse || playing ? 0 : window.setTimeout(wander, 900);
+    }), 900);
 
     return () => {
-      removeEventListener('introdone', onIntroDone); clearTimeout(intro); clearTimeout(auto); drop.setAuto(null); clearTimeout(settleText); cancelAnimationFrame(raf);
+      clearTimeout(intro); clearTimeout(auto); drop.setAuto(null); clearTimeout(settleText); cancelAnimationFrame(raf);
       drop.destroy();
       io.disconnect(); ro.disconnect(); sheet?.removeEventListener('flowcover', onCover);
       hero?.classList.remove('has-liquid');
