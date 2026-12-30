@@ -26,8 +26,8 @@ function init(flow: HTMLElement) {
   const works = secs.findIndex((s) => s.dataset.flow === 'works');
   const frameEl = () => secs[works]?.querySelector<HTMLElement>('.globe-page');
   const view = () => frameEl()?.dataset.view === 'grid' ? 'grid' : 'globe';
-  const pathOf = (i: number) => norm((i === works && view() === 'grid' ? secs[i].dataset.pathGrid : secs[i].dataset.path) ?? '/');
-  const matches = (i: number, p: string) => norm(p) === norm(secs[i].dataset.path ?? '/') || (i === works && norm(p) === norm(secs[i].dataset.pathGrid ?? ''));
+  const pathOf = (i: number) => norm((i === works && view() === 'globe' ? secs[i].dataset.pathGlobe : secs[i].dataset.path) ?? '/');
+  const matches = (i: number, p: string) => norm(p) === norm(secs[i].dataset.path ?? '/') || (i === works && norm(p) === norm(secs[i].dataset.pathGlobe ?? '') || (i === works && norm(p).endsWith('/works/grid')));
 
   let tops: number[] = [];
   let vh = innerHeight;
@@ -141,15 +141,15 @@ function init(flow: HTMLElement) {
     const f = frameEl(); if (!f || f.dataset.view === v) return;
     f.dataset.view = v;
     f.querySelectorAll<HTMLAnchorElement>('.seg a').forEach((a) => {
-      const isGrid = norm(new URL(a.href, location.href).pathname).endsWith('/grid');
-      if ((v === 'grid') === isGrid) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+      const isGlobe = norm(new URL(a.href, location.href).pathname).endsWith('/globe');
+      if ((v === 'globe') === isGlobe) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
     measure();
     scrollTo({ top: tops[works], behavior: 'auto' });
     history.replaceState(null, '', pathOf(works) + location.search);
     schedule();
   };
-  if (works >= 0) setView(new URL(location.href).pathname.endsWith('/grid') ? 'grid' : view());
+  if (works >= 0) setView(new URL(location.href).pathname.replace(/\/$/, '').endsWith('/globe') ? 'globe' : view());
 
   // links to a sheet of this page scroll instead of loading
   document.addEventListener('click', (e) => {
@@ -159,8 +159,8 @@ function init(flow: HTMLElement) {
     const i = secs.findIndex((_, n) => matches(n, a.pathname));
     if (i < 0) return;
     e.preventDefault();
-    if (a.closest('.seg')) { setView(norm(a.pathname).endsWith('/grid') ? 'grid' : 'globe'); return; }
-    if (i === works && norm(a.pathname).endsWith('/grid')) setView('grid');
+    if (a.closest('.seg')) { setView(norm(a.pathname).endsWith('/globe') ? 'globe' : 'grid'); return; }
+    if (i === works && norm(a.pathname).endsWith('/globe')) setView('globe');
     measure();
     scrollTo({ top: i === 0 ? 0 : tops[i], behavior: reduce ? 'auto' : 'smooth' });
   });

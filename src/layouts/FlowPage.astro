@@ -2,7 +2,7 @@
 /**
  * One continuous page of stacked sheets: Home, About, Works and Contact.
  * Each sheet is pinned while the next one is pulled up over it (see scripts/flow.ts).
- * /, /about, /works, /works/grid and /contact all render this same page and open at their own sheet;
+ * /, /about, /works, /works/globe, /works/grid and /contact all render this same page and open at their own sheet;
  * the address bar follows the sheet you are on.
  */
 import Base from './Base.astro';
@@ -14,7 +14,7 @@ import SheetBackground from '../components/SheetBackground';
 import { url } from '../lib/url';
 
 interface Props { start: 'home' | 'about' | 'works' | 'contact'; view?: 'globe' | 'grid' }
-const { start, view = 'globe' } = Astro.props;
+const { start, view = 'grid' } = Astro.props;
 const titles = { home: 'Home', about: 'About', works: 'Works', contact: 'Contact' } as const;
 const themes = { home: 'dark', about: 'orange', works: 'dark', contact: 'orange' } as const;
 ---
@@ -30,7 +30,7 @@ const themes = { home: 'dark', about: 'orange', works: 'dark', contact: 'orange'
       <AboutSection />
       <i class="fdim" aria-hidden="true"></i>
     </div>
-    <div class="fsec" id="works" data-flow="works" data-theme="dark" data-title="Works" data-path={url('/works')} data-path-grid={url('/works/grid')}>
+    <div class="fsec" id="works" data-flow="works" data-theme="dark" data-title="Works" data-path={url('/works')} data-path-globe={url('/works/globe')}>
       <div class="fbg" aria-hidden="true"><SheetBackground client:only="react" index={2} theme="dark" /></div>
       <WorksSection view={view} />
       <i class="fdim" aria-hidden="true"></i>

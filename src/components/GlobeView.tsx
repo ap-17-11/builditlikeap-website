@@ -1,18 +1,16 @@
 import Arrow from './Arrow';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Globe from 'globe.gl';
-import { BoxGeometry, BufferAttribute, BufferGeometry, CircleGeometry, Color, CylinderGeometry, Group, InstancedMesh, LineBasicMaterial, LineSegments, Mesh, MeshBasicMaterial, MeshPhongMaterial, Object3D, Quaternion, ShaderMaterial, SphereGeometry, Vector3 } from 'three';
+import { BoxGeometry, CircleGeometry, Color, CylinderGeometry, Group, InstancedMesh, Mesh, MeshBasicMaterial, MeshPhongMaterial, Object3D, Quaternion, ShaderMaterial, SphereGeometry, Vector3 } from 'three';
 import { feature } from 'topojson-client';
-import { contours as d3contours } from 'd3-contour';
 import { geoArea, geoCentroid, geoContains, geoDistance, geoEquirectangular, geoPath } from 'd3-geo';
 import world from 'world-atlas/countries-50m.json';
 
 export interface Proj { title: string; year: string; category: string; type: string; subtitle: string; role: string; location: string; image: string; href: string }
 export interface Pin { name: string; lat: number; lng: number; projects: Proj[] }
-interface Props { pins: Pin[]; unplaced: Proj[]; base: string }
+interface Props { pins: Pin[]; unplaced: Proj[] }
 type Row = Proj & { place?: string };
 interface Marker { key: string; name: string; label: string; lat: number; lng: number; n: number; projects: Row[]; kind: 'country' | 'place'; single: boolean }
-type Mode = 'dots' | 'lines';
 interface Open { name: string; items: Row[]; x: number; y: number; pinned: boolean; mode: 'pin' | 'side' }
 
 const EASE_FOCUS = 1100;
@@ -20,17 +18,15 @@ const short: Record<string, string> = { 'United States of America': 'USA' };
 const placeName = (s: string) => s.split(',')[0];
 
 /** The works on a 3D globe. Countries show one sphere with a count; zoom in and it splits into places. */
-export default function GlobeView({ pins, unplaced, base }: Props) {
+export default function GlobeView({ pins, unplaced }: Props) {
   const wrap = useRef<HTMLDivElement>(null);
   const holder = useRef<HTMLDivElement>(null);
   const globe = useRef<any>(null);
-  const api = useRef<{ hover: (k: string | null) => void; focus: (k: string) => void; setMode: (m: Mode) => void;}>({ hover() {}, focus() {}, setMode() {} });
+  const api = useRef<{ hover: (k: string | null) => void; focus: (k: string) => void; }>({ hover() {}, focus() {} });
   const timer = useRef(0);
   const touched = useRef(false);
   const [open, setOpen] = useState<Open | null>(null);
   const [hot, setHot] = useState<string | null>(null);
-  const [hint, setHint] = useState(true);
-  const [mode, setModeState] = useState<Mode>('dots');
   const [index, setIndex] = useState<{ key: string; name: string; n: number }[]>([]);
   const total = pins.reduce((n, p) => n + p.projects.length, 0);
 
@@ -122,7 +118,7 @@ export default function GlobeView({ pins, unplaced, base }: Props) {
       const at = (d: Uint8ClampedArray, lat: number, lng: number) => d[((Math.min(H - 1, Math.floor(((90 - lat) / 180) * H)) * W + Math.min(W - 1, Math.floor(((lng + 180) / 360) * W))) * 4) + 3] > 120;
       const MINE = new Color('#ff9a55'), REST = new Color('#8f8175');
 
-      // points on land, evenly spread: used by the dots and by the relief
+      // points on land, evenly spread: used by the dots
       const pts: { u: Vector3; q: Quaternion; mine: boolean; lat: number; lng: number }[] = [];
       const step = 1.25, o = new Object3D();
       for (let lat = -84; lat <= 84; lat += step) {
@@ -145,64 +141,10 @@ export default function GlobeView({ pins, unplaced, base }: Props) {
       dots.frustumCulled = false;
       pts.forEach((p, i) => { d.position.copy(p.u).multiplyScalar(100.35); d.quaternion.copy(p.q); d.scale.setScalar(1); d.updateMatrix(); dots.setMatrixAt(i, d.matrix); dots.setColorAt(i, base[i]); });
 
-      // contours: filled in from real elevation data once it has loaded
-      const L = { nv: 0, lug: new Float32Array(0), lraw: new Float32Array(0), lbase: new Float32Array(0), lcol: new Float32Array(0), cwL: new Float32Array(0), curL: new Float32Array(0) };
-      const lgeo = new BufferGeometry();
-      const lines = new LineSegments(lgeo, new LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.95 }));
-      lines.frustumCulled = false; lines.visible = false;
-
-      return { dots, lines, pts, raw, base, cur, cw, d, n, L, lgeo, homePx, at };
+      return { dots, pts, raw, base, cur, cw, d, n, homePx, at };
     })();
 
-    let cmode: Mode = 'dots', dirty = false, idle = true, topoReady = false;
-
-    // ---- real elevation: NASA topography, loaded the first time a land style needs it ----
-    // contour levels are on the image's own 0-255 scale (0 is sea level)
-    const LEVELS = [1.5, 12, 30, 52, 80, 112, 150, 190, 225];
-    let topo: Promise<void> | null = null;
-    const loadTopo = () => (topo ??= new Promise<void>((resolve) => {
-      const im = new Image();
-      im.onerror = () => resolve();
-      im.onload = () => {
-        const sample = (w: number, h: number) => {
-          const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
-          const cx = cv.getContext('2d', { willReadFrequently: true })!; cx.imageSmoothingQuality = 'high'; cx.drawImage(im, 0, 0, w, h);
-          return cx.getImageData(0, 0, w, h).data;
-        };
-        // the towers read the full-size image
-        // the contour lines read a smoother, smaller copy
-        const W = 720, H = 360, px1 = sample(W, H), vals = new Float32Array(W * H);
-        for (let i = 0; i < vals.length; i++) vals[i] = px1[i * 4];
-        const feats = d3contours().size([W, H]).thresholds(LEVELS)(Array.from(vals));
-        const U: number[] = [], R: number[] = [], C: number[] = [];
-        const lo = new Color('#7a6e64'), hi = new Color('#ffe4cf'), mlo = new Color('#e8641a'), mhi = new Color('#ffc79c'), col = new Color();
-        const edge = (x1: number, y1: number, x2: number, y2: number) => (x1 <= 0.6 && x2 <= 0.6) || (x1 >= W - 0.6 && x2 >= W - 0.6) || (y1 <= 0.6 && y2 <= 0.6) || (y1 >= H - 0.6 && y2 >= H - 0.6);
-        feats.forEach((f: any, li: number) => {
-          const k = li / (LEVELS.length - 1), radius = 100.3 + 0.3 + li * 0.42; // each level sits a little higher, like a stepped model
-          f.coordinates.forEach((poly: number[][][]) => poly.forEach((ring) => {
-            for (let j = 0; j < ring.length - 1; j++) {
-              const [x1, y1] = ring[j], [x2, y2] = ring[j + 1];
-              if (edge(x1, y1, x2, y2)) continue;
-              [[x1, y1], [x2, y2]].forEach(([x, y]) => {
-                const lng = (x / W) * 360 - 180, lat = 90 - (y / H) * 180, u = unit(lat, lng);
-                U.push(u.x, u.y, u.z); R.push(radius);
-                col.copy(lo).lerp(hi, k);
-                C.push(col.r, col.g, col.b);
-              });
-            }
-          }));
-        });
-        const nv = R.length, L = field.L;
-        L.nv = nv; L.lug = new Float32Array(U); L.lraw = new Float32Array(C); L.lbase = new Float32Array(C); L.lcol = new Float32Array(C);
-        L.cwL = new Float32Array(nv); L.curL = new Float32Array(nv);
-        const pos = new Float32Array(nv * 3);
-        for (let i = 0; i < nv; i++) { pos[i * 3] = U[i * 3] * R[i]; pos[i * 3 + 1] = U[i * 3 + 1] * R[i]; pos[i * 3 + 2] = U[i * 3 + 2] * R[i]; }
-        field.lgeo.setAttribute('position', new BufferAttribute(pos, 3)); field.lgeo.setAttribute('color', new BufferAttribute(L.lcol, 3));
-        topoReady = true; dirty = true; idle = false;
-        resolve();
-      };
-      im.src = `${base}data/earth-topology.png`;
-    }));
+    let dirty = false, idle = true;
 
     type Ripple = { u: Vector3; t0: number; speed: number; sigma: number; amp: number; life: number };
     let ripples: Ripple[] = [];
@@ -276,7 +218,7 @@ export default function GlobeView({ pins, unplaced, base }: Props) {
       .htmlElementVisibilityModifier((el: HTMLElement, visible: boolean) => { el.classList.toggle('is-back', !visible); })
       .htmlTransitionDuration(0);
     globe.current = g;
-    g.scene().add(field.dots, field.lines);
+    g.scene().add(field.dots);
 
     const find = (k: string | null) => markers.find((m) => m.key === k) ?? null;
     const setArcs = (m: Marker | null) => {
@@ -294,7 +236,7 @@ export default function GlobeView({ pins, unplaced, base }: Props) {
         handlers.current.showAt(m, c.x, c.y, false);
       } else handlers.current.later();
     }
-    const stop = () => { touched.current = true; g.controls().autoRotate = false; host.dataset.rot = '0'; setHint(false); };
+    const stop = () => { touched.current = true; g.controls().autoRotate = false; host.dataset.rot = '0'; };
     const fly = (m: Marker, alt: number) => g.pointOfView({ lat: m.lat, lng: m.lng, altitude: alt }, EASE_FOCUS);
     function pick(m: Marker) {
       stop();
@@ -309,13 +251,6 @@ export default function GlobeView({ pins, unplaced, base }: Props) {
     api.current = {
       hover: (k) => over(k),
       focus: (k) => { const m = countryMarkers.find((c) => c.key === k); if (m) pick(m); },
-      setMode: (m) => {
-        if (m === cmode) return;
-        cmode = m; dirty = true; idle = false;
-        if (m !== 'dots') loadTopo();
-        field.dots.visible = m === 'dots'; field.lines.visible = m === 'lines';
-        const pov = g.pointOfView(); ripple(unit(pov.lat, pov.lng), 1, 1.5, 1.5, 0.12);
-      },
     };
 
     // zoom in far enough and each country opens into its places
@@ -385,7 +320,7 @@ export default function GlobeView({ pins, unplaced, base }: Props) {
     g.renderer().domElement.style.touchAction = 'pan-y';
     ['pointermove', 'pointerdown', 'wheel', 'keydown', 'touchstart'].forEach((ev) => root.addEventListener(ev, act, { passive: true }));
     const settle = () => {
-      touched.current = false; setHint(true);
+      touched.current = false;
       g.pointOfView({ lat: 22, lng: 98, altitude: fitAlt() }, 1800);
       const cc = g.controls(); cc.autoRotate = !reduce; host.dataset.rot = reduce ? '0' : '1';
     };
@@ -423,24 +358,7 @@ export default function GlobeView({ pins, unplaced, base }: Props) {
       };
       const active = !!cu || ripples.length > 0;
 
-      if (cmode === 'lines') {
-        if (topoReady && (active || dirty || !idle)) {
-          const { nv, lug, lbase, lcol, cwL, curL } = field.L, lgeo = field.lgeo;
-          let busy = false;
-          for (let i = 0; i < nv; i++) {
-            const ux = lug[i * 3], uy = lug[i * 3 + 1], uz = lug[i * 3 + 2];
-            const [soft, hot] = active ? influence(ux, uy, uz) : [0, 0];
-            cwL[i] += (soft - cwL[i]) * 0.3; curL[i] += (hot - curL[i]) * 0.5;
-            const s = cwL[i] < 0.003 ? 0 : cwL[i], h = curL[i] < 0.003 ? 0 : curL[i]; cwL[i] = s; curL[i] = h;
-            let r = lbase[i * 3], gg = lbase[i * 3 + 1], b = lbase[i * 3 + 2];
-            if (s > 0) { const k = Math.min(1, s * 0.85); r += (SOFT.r - r) * k; gg += (SOFT.g - gg) * k; b += (SOFT.b - b) * k; busy = true; }
-            if (h > 0) { const k = Math.min(1, h); r += (HOT.r - r) * k; gg += (HOT.g - gg) * k; b += (HOT.b - b) * k; busy = true; }
-            lcol[i * 3] = r; lcol[i * 3 + 1] = gg; lcol[i * 3 + 2] = b;
-          }
-          (lgeo.getAttribute('color') as BufferAttribute).needsUpdate = true;
-          idle = !busy; dirty = false;
-        }
-      } else if (active || dirty || !idle) {
+      if (active || dirty || !idle) {
         let busy = false;
         const { pts, base, cur, cw, d, dots } = field;
         for (let i = 0; i < pts.length; i++) {
@@ -497,8 +415,6 @@ export default function GlobeView({ pins, unplaced, base }: Props) {
   // before you touch it the globe turns slowly, and rests while a quick view is open
   useEffect(() => { const c = globe.current?.controls(); if (c) c.autoRotate = !touched.current && !open && !window.matchMedia('(prefers-reduced-motion: reduce)').matches; }, [open]);
 
-  useEffect(() => { api.current.setMode(mode); }, [mode]);
-
   const dock = () => { cancel(); setOpen({ name: 'No fixed location', items: unplaced, x: 0, y: 0, pinned: true, mode: 'side' }); };
   const ww = wrap.current?.clientWidth ?? 1200, wh = wrap.current?.clientHeight ?? 700;
   const narrow = ww < 640;
@@ -549,16 +465,7 @@ export default function GlobeView({ pins, unplaced, base }: Props) {
         </ul>
       </nav>
 
-      <div className="gctl">
-        <div className="gctl__bar">
-          <div className="gctl__seg" role="group" aria-label="Land style">
-            {(['dots', 'lines'] as Mode[]).map((m) => (
-              <button key={m} type="button" aria-pressed={mode === m} onClick={() => setModeState(m)}>{m}</button>
-            ))}
-          </div>
-        </div>
-      </div>
-      <div className={`globe__hint${hint ? '' : ' is-gone'}`}>Drag to rotate &nbsp;·&nbsp; Ctrl + scroll to zoom</div>
+      <div className="globe__hint"><span>Drag to rotate</span><span className="globe__hint-mouse">Ctrl + scroll to zoom</span><span className="globe__hint-touch">Pinch to zoom</span></div>
       <div className="globe__stats">
         <span><b>{total}</b> projects</span>
         <span><b>{pins.length}</b> places</span>

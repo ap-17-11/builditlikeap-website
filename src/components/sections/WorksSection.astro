@@ -7,7 +7,7 @@ import { img } from '../../lib/images';
 import places from '../../config/places.json';
 
 interface Props { view?: 'globe' | 'grid' }
-const { view = 'globe' } = Astro.props;
+const { view = 'grid' } = Astro.props;
 
 // Projects are placed by the free-text "Location" field. Locations that are not in src/config/places.json
 // (Remote, Hypothetical, Worldwide, empty, or a new place) are not shown on the globe, only in the grid.
@@ -40,12 +40,12 @@ const pins = [...grouped.values()].sort((a, b) => b.projects.length - a.projects
         <h1>WORKS</h1>
       </div>
       <div class="seg" role="group" aria-label="View">
-        <a href={url('/works/grid')} aria-current={view === 'grid' ? 'page' : undefined}>Grid</a>
-        <a href={url('/works')} aria-current={view === 'globe' ? 'page' : undefined}>Globe</a>
+        <a href={url('/works')} aria-current={view === 'grid' ? 'page' : undefined}>Grid</a>
+        <a href={url('/works/globe')} aria-current={view === 'globe' ? 'page' : undefined}>Globe</a>
       </div>
     </div>
     <div class="wview wview--globe">
-      <GlobeView client:only="react" pins={pins} unplaced={[]} base={url("/")} />
+      <GlobeView client:only="react" pins={pins} unplaced={[]} />
     </div>
     <div class="wview wview--grid">
       <WorksGallery client:load cards={gridCards} categories={categories} years={years} />
@@ -78,6 +78,7 @@ const pins = [...grouped.values()].sort((a, b) => b.projects.length - a.projects
   /* index of countries (desktop) */
   .gindex { position: absolute; z-index: 30; left: 48px; top: 268px; width: 210px; display: none; }
   @media (min-width: 900px) { .gindex { display: block; } .globe__chip { display: none !important; } }
+  @media (max-height: 760px) { .gindex { top: 196px; } .gindex button { min-height: 28px !important; font-size: 12px !important; } }
   .gindex::before { content: ''; position: absolute; z-index: -1; inset: -20px -90px -28px -48px; background: radial-gradient(closest-side, rgba(10, 7, 5, 0.5), rgba(10, 7, 5, 0)); pointer-events: none; }
   .gindex__title { display: block; padding-bottom: 12px; font-size: 10.5px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
   .gindex ul { list-style: none; margin: 0; padding: 0; }
@@ -94,13 +95,14 @@ const pins = [...grouped.values()].sort((a, b) => b.projects.length - a.projects
   .gindex__rest { color: var(--muted) !important; }
   @media (hover: hover) and (pointer: fine) { .gindex button:hover { color: var(--accent); } .gindex button:hover i { transform: scale(1); } .gindex button:hover span { transform: none; } .gindex button:hover b { color: var(--accent); } }
 
-  .globe__hint { z-index: 30; position: absolute; left: 50%; bottom: 148px; transform: translateX(-50%); font-size: 11px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); white-space: nowrap; pointer-events: none; transition: opacity 0.4s cubic-bezier(0.23, 1, 0.32, 1); }
-  .globe__hint.is-gone { opacity: 0; }
+  .globe__hint { z-index: 30; position: absolute; left: 48px; bottom: 28px; display: flex; gap: 18px; font-size: 11px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); white-space: nowrap; pointer-events: none; }
+  .globe__hint-touch { display: none; }
+  @media (pointer: coarse) { .globe__hint-mouse { display: none; } .globe__hint-touch { display: inline; } }
   .globe__stats { z-index: 30; position: absolute; right: 48px; bottom: 28px; display: flex; gap: 18px; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); pointer-events: none; }
   .globe__stats b { margin-right: 5px; font-size: 13px; font-weight: 600; letter-spacing: 0; color: var(--text); font-variant-numeric: tabular-nums; }
   .globe__chip { z-index: 30; position: absolute; left: 20px; bottom: 24px; font: 600 11px/1 var(--font); letter-spacing: 0.08em; text-transform: uppercase; color: var(--text); border: 0; border-radius: 100px; padding: 11px 16px; cursor: pointer; transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.16s cubic-bezier(0.23, 1, 0.32, 1); }
   .globe__chip:active { transform: scale(0.97); }
-  @media (max-width: 899px) { .globe__chip { bottom: calc(26px + env(safe-area-inset-bottom, 0px)); } .globe__hint { display: none; } .globe__stats { right: 20px; bottom: calc(32px + env(safe-area-inset-bottom, 0px)); gap: 12px; } }
+  @media (max-width: 899px) { .globe__chip { bottom: calc(26px + env(safe-area-inset-bottom, 0px)); } .globe__hint { left: 20px; bottom: calc(32px + env(safe-area-inset-bottom, 0px)); flex-direction: column; gap: 4px; font-size: 10px; } .globe__stats { right: 20px; bottom: calc(32px + env(safe-area-inset-bottom, 0px)); gap: 12px; } }
   @media (max-width: 520px) { .globe__stats span:nth-child(n+2) { display: none; } .globe__stats { font-size: 10px; } }
 
   /* badges on the tips of the stems */
@@ -111,8 +113,8 @@ const pins = [...grouped.values()].sort((a, b) => b.projects.length - a.projects
     box-shadow: 0 0 0 4px rgba(255, 92, 0, 0.18), 0 6px 18px rgba(0, 0, 0, 0.45);
     animation: gb-in 0.5s cubic-bezier(0.16, 1, 0.3, 1) backwards; animation-delay: calc(var(--i, 0) * 60ms + 320ms);
     transition: transform 0.2s cubic-bezier(0.23, 1, 0.32, 1), box-shadow 0.2s ease, background-color 0.18s ease; }
-  .globe:has(.gcard--dock) :is(.gctl, .globe__chip, .globe__stats) { opacity: 0.16; pointer-events: none; }
-  .gctl, .globe__chip, .globe__stats { transition: opacity 0.18s ease; }
+  .globe:has(.gcard--dock) :is(.globe__chip, .globe__stats) { opacity: 0.16; pointer-events: none; }
+  .globe__chip, .globe__stats { transition: opacity 0.18s ease; }
   .gl.is-under { opacity: 0.22 !important; }
   .gl.is-back .gb { pointer-events: none; }
   @keyframes gb-in { from { opacity: 0; transform: scale(0.3); } to { opacity: 1; transform: none; } }
@@ -126,18 +128,6 @@ const pins = [...grouped.values()].sort((a, b) => b.projects.length - a.projects
   .gl .gl--name { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); font-size: 10px; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase; color: rgba(234, 220, 206, 0.34); }
   .gl .gl--name.gl--mine { color: rgba(255, 214, 184, 0.6); }
   @media (prefers-reduced-motion: reduce) { .gb { animation: none; } .gb__t { transition: none; } }
-
-  /* land style */
-  .gctl { position: absolute; z-index: 30; left: 50%; bottom: 24px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 10px; }
-  .gctl__bar { display: flex; align-items: center; gap: 6px; padding: 4px; border: 0; border-radius: 100px; }
-  .gctl__seg { display: flex; }
-  .gctl button { white-space: nowrap; }
-  @media (max-width: 899px) { .gctl { bottom: calc(86px + env(safe-area-inset-bottom, 0px)); } }
-  .gctl button { all: unset; box-sizing: border-box; cursor: pointer; padding: 9px 15px; border-radius: 100px; font: 600 11px/1 var(--font); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); display: inline-flex; align-items: center; gap: 7px; transition: background-color 0.18s cubic-bezier(0.23, 1, 0.32, 1), color 0.18s cubic-bezier(0.23, 1, 0.32, 1), transform 0.16s cubic-bezier(0.23, 1, 0.32, 1); }
-  .gctl button:active { transform: scale(0.96); }
-  .gctl button[aria-pressed='true'] { background: var(--sel-bg); color: var(--sel-fg); box-shadow: var(--sel-rim); }
-  .gctl button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  @media (hover: hover) and (pointer: fine) { .gctl button[aria-pressed='false']:hover { color: var(--text); background: var(--glass-hover); } }
 
   /* the quick view */
   .globe__canvas { isolation: isolate; z-index: 0; }

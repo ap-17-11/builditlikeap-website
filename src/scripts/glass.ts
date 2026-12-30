@@ -5,7 +5,7 @@
  * blur + rim from glass.css.
  */
 const CONTROLS = ['.hint-pill a', '.pill', '.back', '.pager a', '.lb-arrow', '.arrow', '.filters button', '.globe__chip'];
-const PANELS = ['.nav__links', '.seg', '.gctl__bar', '.gcard', '.currency__search'];
+const PANELS = ['.nav__links', '.seg', '.gcard', '.currency__search'];
 const SELECTORS = [...CONTROLS, ...PANELS];
 
 const brands = (navigator as any).userAgentData?.brands as { brand: string }[] | undefined;
