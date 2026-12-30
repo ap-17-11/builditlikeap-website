@@ -9,6 +9,37 @@ import LiquidReveal from '../LiquidReveal';
       </div>
     </div>
   </section>
+  <!-- first visit of a session: the blob plays alone while the site loads, then the name comes in. ?intro replays it -->
+  <script is:inline>
+    (function () {
+      var root = document.documentElement, flow = document.querySelector('.flow'), seen;
+      try { seen = sessionStorage.intro; } catch (e) {}
+      if (!flow || flow.dataset.start !== 'home' || matchMedia('(prefers-reduced-motion: reduce)').matches || (seen && !/[?&]intro\b/.test(location.search))) return;
+      try { sessionStorage.intro = '1'; } catch (e) {}
+      root.classList.add('intro');
+      var done = false, loaded = false, h1 = document.querySelector('.hero__title h1'), skip = ['pointerdown', 'keydown', 'wheel', 'touchmove'];
+      function reveal() {
+        if (done) return; done = true;
+        skip.forEach(function (n) { removeEventListener(n, reveal); });
+        root.classList.replace('intro', 'intro-reveal');
+        // hand the blob over to the cursor
+        setTimeout(function () { dispatchEvent(new Event('introdone')); }, 500);
+      }
+      addEventListener('load', function () { document.fonts.ready.then(function () { loaded = true; }); });
+      var t0 = performance.now(), level = 0, last = t0;
+      (function fill(now) {
+        if (done) return;
+        var t = Math.max(0, now - t0), goal = Math.min(t / 2600, loaded ? 1 : 0.85);
+        level = Math.min(goal, level + Math.max(0, now - last) / 1400); last = now;
+        // y runs from below the letters (empty) to above them (full)
+        h1.style.setProperty('--y', (0.9 - level * 1.02).toFixed(3) + 'em');
+        h1.style.setProperty('--x', (t / 1000 * 0.7).toFixed(3) + 'em');
+        if (level >= 1) setTimeout(reveal, 250); else requestAnimationFrame(fill);
+      })(t0);
+      setTimeout(reveal, 6000); // never hold the page longer than this
+      skip.forEach(function (n) { addEventListener(n, reveal, { passive: true }); });
+    })();
+  </script>
 <style>
   .hero { position: relative; width: 100%; height: 100vh; height: 100svh; min-height: 560px; overflow: clip; display: flex; flex-direction: column; justify-content: flex-end; }
   .hero__water { position: absolute; inset: 0; }
@@ -22,6 +53,17 @@ import LiquidReveal from '../LiquidReveal';
     .hero { min-height: 0; }
     .hero__content { padding: 0 8px; }
   }
+  /* the intro: the name is an empty vessel that white liquid fills as the site loads */
+  :global(html.intro) { overflow: hidden; }
+  :global(html.intro) h1 { animation: none; color: transparent; --x: 0em; --y: 0.9em;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 20' preserveAspectRatio='none'%3E%3Cpath fill='%23f3ece4' d='M0 10 Q25 0 50 10 T100 10 V20 H0Z'/%3E%3C/svg%3E") repeat-x var(--x) var(--y) / 0.9em 0.14em,
+      linear-gradient(var(--ink), var(--ink)) no-repeat 0 calc(var(--y) + 0.13em) / 100% 1.3em,
+      rgba(243, 236, 228, 0.13);
+    -webkit-background-clip: text; background-clip: text; }
+  :global(html.intro .nav) { opacity: 0; pointer-events: none; }
+  :global(html.intro-reveal .nav) { animation: nav-in 0.8s ease 0.3s both; }
+  @keyframes -global-nav-in { from { opacity: 0; } }
+  :global(html.intro-reveal) h1 { animation: none; }
   /* the page opens once: the name rises into place */
   h1 { animation: hero-in 0.8s cubic-bezier(0.23, 1, 0.32, 1) 0.05s both; }
   @keyframes hero-in { from { opacity: 0; transform: translateY(18px); filter: blur(8px); } to { opacity: 1; transform: none; filter: blur(0); } }

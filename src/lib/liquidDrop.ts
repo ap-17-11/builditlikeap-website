@@ -50,6 +50,7 @@ export function createDrop(o: DropOptions) {
   type Path = (ms: number, w: number, h: number) => [number, number];
   let sweep: { start: number; ms: number; path: (u: number, w: number, h: number) => [number, number] } | null = null;
   let auto: Path | null = null;
+  let pointer: [number, number] | null = null; // where the cursor was while the drop was moving by itself
   const margin = o.margin ?? 40;
   const life = o.reduce ? Math.min(o.life, 600) : o.life;
 
@@ -58,10 +59,11 @@ export function createDrop(o: DropOptions) {
     tgt.x = x; tgt.y = y; lastMove = now; o.wake();
   };
   const onMove = (e: PointerEvent) => {
-    if (auto || (o.mouseOnly && e.pointerType !== 'mouse')) return;
+    if (o.mouseOnly && e.pointerType !== 'mouse') return;
     const r = o.host.getBoundingClientRect();
     const x = e.clientX - r.left, y = e.clientY - r.top;
     if (x < -margin || y < -margin || x > r.width + margin || y > r.height + margin) return;
+    if (auto) { pointer = [x, y]; return; }
     sweep = null;
     aim(x, y, performance.now());
   };
@@ -76,7 +78,7 @@ export function createDrop(o: DropOptions) {
       sweep = { start: performance.now(), ms, path }; o.wake();
     },
     /** the drop moves by itself along `path(ms, w, h)`, for as long as it is set (phones: nobody can steer it with a finger) */
-    setAuto(path: Path | null) { auto = path; if (path) o.wake(); },
+    setAuto(path: Path | null) { auto = path; if (path) o.wake(); else if (pointer) aim(pointer[0], pointer[1], performance.now()); },
     /** advance to `now`; fills P and box; returns how many soft points are alive */
     step(now: number): number {
       const { w, h, scale } = o.size();
