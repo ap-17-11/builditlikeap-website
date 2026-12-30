@@ -8,7 +8,7 @@ import cv from '../../config/cv.json';
 const abs = (l: string) => (l.startsWith('/') ? 'https://www.builditlikeap.com' + l : l);
 const label = (l: string) => abs(l).replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
 ---
-<Base title="CV" theme="light">
+<Base title="CV" theme="dark">
   <section class="cv">
     <div class="top">
       <a class="back" href={url('/about')}><Arrow dir="left" gap="start" />About</a>
